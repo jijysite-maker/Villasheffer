@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Matrice RACI - Projet 18 Villa Scheffer">
+    <meta name="author" content="TDK SARL">
+    <title>RACI - Villa Scheffer - Matrice de Responsabilités</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 20px;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .header .project-info {
+            margin-top: 20px;
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .info-banner {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 15px 30px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: var(--light);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .legend-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .legend-item.r { border-left-color: var(--success); }
+        .legend-item.a { border-left-color: var(--danger); }
+        .legend-item.c { border-left-color: var(--warning); }
+        .legend-item.i { border-left-color: var(--info); }
+
+        .legend-badge {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5em;
+            margin-right: 15px;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .legend-text {
+            flex: 1;
+        }
+
+        .legend-text strong {
+            display: block;
+            font-size: 1.05em;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .legend-text small {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .R { background: var(--success); }
+        .A { background: var(--danger); }
+        .C { background: var(--warning); color: #333 !important; }
+        .I { background: var(--info); }
+
+        .controls {
+            padding: 25px 30px;
+            background: white;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .controls-group {
+            display: flex;
+            gap: 15px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .controls select, .controls input {
+            padding: 12px 18px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .controls select:focus, .controls input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .controls select {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .controls input {
+            flex: 2;
+            min-width: 200px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px 30px;
+            background: linear-gradient(90deg, #f8f9fa 0%, #e9ecef 100%);
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            padding: 30px;
+            background: #fafbfc;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 18px 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        th:first-child {
+            text-align: left;
+            padding-left: 25px;
+            min-width: 350px;
+        }
+
+        td {
+            padding: 15px 12px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 0.9em;
+        }
+
+        td:first-child {
+            text-align: left;
+            font-weight: 500;
+            padding-left: 25px;
+            background: #f8f9fa;
+            color: var(--dark);
+        }
+
+        .phase-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%) !important;
+            color: white !important;
+            font-weight: 700 !important;
+            font-size: 1.05em !important;
+            padding: 18px 25px !important;
+            text-align: left !important;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.85em;
+            color: white;
+            min-width: 40px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+        }
+
+        .role-badge:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        tbody tr:hover td:not(.phase-header) {
+            background: #e8f0fe;
+        }
+
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .footer p {
+            opacity: 0.8;
+            line-height: 1.8;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .controls, .footer, .btn, .info-banner {
+                display: none !important;
+            }
+            .container {
+                box-shadow: none;
+            }
+            table {
+                page-break-inside: auto;
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            thead {
+                display: table-header-group;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .legend {
+                grid-template-columns: 1fr;
+            }
+            .controls {
+                flex-direction: column;
+            }
+            .controls-group {
+                width: 100%;
+                flex-direction: column;
+            }
+            .stats-bar {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            th, td {
+                font-size: 0.8em;
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>📋 MATRICE RACI</h1>
+                <p class="subtitle">Projet de Rénovation - 18 Villa Scheffer</p>
+                <p class="project-info">
+                    Maître d'Ouvrage: Mr et Mme PANCHA | Maître d'Œuvre: AS CONCEPT | Chef de Projet: TDK SARL
+                </p>
+            </div>
+        </div>
+
+        <div class="info-banner">
+            ℹ️ Cette matrice définit les rôles et responsabilités de chaque intervenant sur le projet
+        </div>
+
+        <div class="legend">
+            <div class="legend-item r">
+                <div class="legend-badge R">R</div>
+                <div class="legend-text">
+                    <strong>Responsible (Réalisateur)</strong>
+                    <small>Personne qui exécute concrètement la tâche ou l'action</small>
+                </div>
+            </div>
+            <div class="legend-item a">
+                <div class="legend-badge A">A</div>
+                <div class="legend-text">
+                    <strong>Accountable (Approbateur)</strong>
+                    <small>Responsable final qui valide et décide en dernier ressort</small>
+                </div>
+            </div>
+            <div class="legend-item c">
+                <div class="legend-badge C">C</div>
+                <div class="legend-text">
+                    <strong>Consulted (Consulté)</strong>
+                    <small>Personne dont l'avis doit être recueilli AVANT la décision</small>
+                </div>
+            </div>
+            <div class="legend-item i">
+                <div class="legend-badge I">I</div>
+                <div class="legend-text">
+                    <strong>Informed (Informé)</strong>
+                    <small>Personne tenue au courant du résultat APRÈS l'action</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="totalTasks">0</div>
+                <div class="stat-label">Tâches totales</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalPhases">0</div>
+                <div class="stat-label">Phases</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">8</div>
+                <div class="stat-label">Intervenants</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="displayedTasks">0</div>
+                <div class="stat-label">Tâches affichées</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="controls-group">
+                <select id="phaseFilter">
+                    <option value="">🔍 Toutes les phases</option>
+                    <option value="1">1. Phase Préparatoire</option>
+                    <option value="2">2. Conception Architecturale</option>
+                    <option value="3">3. Approvisionnements</option>
+                    <option value="4">4. Exécution Travaux</option>
+                    <option value="5">5. Suivi Qualité</option>
+                    <option value="6">6. Réceptions</option>
+                    <option value="7">7. Gestion Projet</option>
+                    <option value="8">8. Situations Paiement</option>
+                    <option value="9">9. Documentation</option>
+                    <option value="10">10. Litiges</option>
+                    <option value="11">11. Décoration FF&E</option>
+                    <option value="12">12. Clôture Projet</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="🔍 Rechercher une tâche, un rôle...">
+            </div>
+            <button class="btn btn-primary" onclick="window.print()">📥 Exporter PDF</button>
+            <button class="btn btn-secondary" onclick="resetFilters()">🔄 Réinitialiser</button>
+        </div>
+
+        <div class="table-container">
+            <table id="raciTable">
+                <thead>
+                    <tr>
+                        <th>Tâche / Décision</th>
+                        <th title="Maître d'Ouvrage">MO</th>
+                        <th title="Déléguée MO">DMO</th>
+                        <th title="Maître d'Œuvre">MOE</th>
+                        <th title="Chef de Projet TDK">TDK</th>
+                        <th title="Clémentine Vidal Laury">CVL</th>
+                        <th title="Julia Pal">JP</th>
+                        <th title="ORKIDAY">ORK</th>
+                        <th title="Sous-traitants">ST</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+            <div id="emptyState" style="display: none;">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔍</div>
+                    <h3>Aucun résultat trouvé</h3>
+                    <p>Essayez de modifier vos critères de recherche</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-content">
+                <h3>📞 Support & Contact</h3>
+                <p>
+                    <strong>Référent RACI:</strong> Albert Avy Ohnona - Chef de Projet TDK<br>
+                    Pour toute question sur l'utilisation de cette matrice, contactez le chef de projet.<br>
+                    <em>Version 1.0 - Document de référence contractuel</em>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const raciData = [
+            {
+                phase: "1. PHASE PRÉPARATOIRE ET DÉMARRAGE",
+                tasks: [
+                    {task: "Signature du contrat", roles: {MO: "A", DMO: "I", MOE: "R", TDK: "I", CVL: "R", JP: "R", ORK: "I", ST: "-"}},
+                    {task: "Versement acompte démarrage", roles: {MO: "R", DMO: "A", MOE: "I", TDK: "I", CVL: "-", JP: "-", ORK: "I", ST: "-"}},
+                    {task: "Fourniture diagnostics (amiante, plomb, etc.)", roles: {MO: "R", DMO: "A", MOE: "I", TDK: "I", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Remise des clés et accès au site", roles: {MO: "R", DMO: "A", MOE: "I", TDK: "C", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Mise à disposition eau et électricité chantier", roles: {MO: "R", DMO: "A", MOE: "C", TDK: "I", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Installation de chantier (palissades, protection)", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "C"}},
+                    {task: "Réunion de lancement du projet", roles: {MO: "C", DMO: "A", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "C", ST: "-"}},
+                    {task: "Présentation de l'équipe et du planning", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "A", CVL: "C", JP: "C", ORK: "I", ST: "I"}},
+                    {task: "Établissement du planning détaillé", roles: {MO: "C", DMO: "A", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "I", ST: "I"}},
+                    {task: "Mise en place des outils de suivi (Plan Radar, RACI)", roles: {MO: "I", DMO: "A", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "I", ST: "-"}},
+                    {task: "Création des comptes utilisateurs Plan Radar", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "A", CVL: "C", JP: "C", ORK: "C", ST: "C"}},
+                    {task: "Formation à l'utilisation de Plan Radar", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "A", CVL: "R", JP: "R", ORK: "I", ST: "I"}},
+                    {task: "Déclaration d'ouverture de chantier", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Établissement du PPSPS (sécurité)", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "C"}},
+                ]
+            },
+            {
+                phase: "2. CONCEPTION - PHASE ESQUISSE (ESQ)",
+                tasks: [
+                    {task: "Élaboration des esquisses fonctionnelles", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Création des mood boards généraux", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Plans d'implantation mobilier (1ère version)", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Présentation de la phase ESQ au client", roles: {MO: "C", DMO: "A", MOE: "I", TDK: "C", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Validation formelle de la phase ESQ", roles: {MO: "A", DMO: "A", MOE: "I", TDK: "I", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                    {task: "Paiement honoraires phase ESQ", roles: {MO: "R", DMO: "A", MOE: "I", TDK: "I", CVL: "I", JP: "I", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "2. CONCEPTION - PHASE APS (Avant-Projet Sommaire)",
+                tasks: [
+                    {task: "Plans d'avant-projet sommaire", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Mood boards généraux et spécifiques", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "C", ST: "-"}},
+                    {task: "Perspectives couleur des espaces", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Présentation échantillons matériaux", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "C", ST: "-"}},
+                    {task: "Validation formelle de la phase APS", roles: {MO: "A", DMO: "A", MOE: "I", TDK: "I", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "2. CONCEPTION - PHASE APD (Avant-Projet Définitif)",
+                tasks: [
+                    {task: "Plans de repérage sols, plinthes, parois", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Plans des plafonds et éclairages", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "I", CVL: "R", JP: "R", ORK: "C", ST: "-"}},
+                    {task: "Élévations cuisines et salles de bains", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "I", CVL: "R", JP: "R", ORK: "C", ST: "-"}},
+                    {task: "Arrêt définitif du programme", roles: {MO: "A", DMO: "A", MOE: "C", TDK: "I", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                    {task: "Choix définitifs des équipements majeurs", roles: {MO: "A", DMO: "A", MOE: "C", TDK: "I", CVL: "C", JP: "C", ORK: "C", ST: "-"}},
+                    {task: "Validation formelle de la phase APD", roles: {MO: "A", DMO: "A", MOE: "I", TDK: "I", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "3. APPROVISIONNEMENTS - ÉCHANTILLONS",
+                tasks: [
+                    {task: "Sourcing et proposition échantillons matériaux", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "I", CVL: "R", JP: "R", ORK: "R", ST: "-"}},
+                    {task: "Présentation physique échantillons sur site", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "C", CVL: "R", JP: "R", ORK: "R", ST: "-"}},
+                    {task: "Upload photos HD échantillons dans Plan Radar", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "R", CVL: "R", JP: "R", ORK: "R", ST: "-"}},
+                    {task: "Validation formelle échantillons (DocuSign)", roles: {MO: "A", DMO: "A", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Traçabilité validation dans Plan Radar", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "R", CVL: "C", JP: "C", ORK: "R", ST: "-"}},
+                ]
+            },
+            {
+                phase: "3. APPROVISIONNEMENTS - COMMANDES",
+                tasks: [
+                    {task: "Établissement devis fournitures détaillé", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "I", CVL: "C", JP: "C", ORK: "R", ST: "-"}},
+                    {task: "Validation devis fournitures", roles: {MO: "A", DMO: "A", MOE: "C", TDK: "C", CVL: "C", JP: "C", ORK: "I", ST: "-"}},
+                    {task: "Passation commandes matériaux validés", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "I", CVL: "C", JP: "C", ORK: "R", ST: "-"}},
+                    {task: "Versement acompte 50% commandes", roles: {MO: "R", DMO: "A", MOE: "I", TDK: "I", CVL: "-", JP: "-", ORK: "I", ST: "-"}},
+                    {task: "Suivi des délais de fabrication", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "C", CVL: "C", JP: "C", ORK: "R", ST: "-"}},
+                    {task: "Réception matériaux sur site", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "R", CVL: "-", JP: "-", ORK: "R", ST: "-"}},
+                    {task: "Contrôle qualité à réception", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "R", ST: "-"}},
+                ]
+            },
+            {
+                phase: "4. EXÉCUTION - DÉMOLITIONS",
+                tasks: [
+                    {task: "Préparation du chantier (protection existant)", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "R"}},
+                    {task: "Exécution démolitions selon plans", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Évacuation gravats et déchets", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "R"}},
+                    {task: "Contrôle conformité démolitions / plans", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "4. EXÉCUTION - ÉLECTRICITÉ",
+                tasks: [
+                    {task: "Passage des gaines et câblages", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Implantation des boîtiers selon plans validés", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Pose appareillage (après validation échantillons)", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Raccordement tableau électrique", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "R"}},
+                    {task: "Tests et essais de fonctionnement", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "R"}},
+                    {task: "Attestation de conformité Consuel", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "R"}},
+                ]
+            },
+            {
+                phase: "4. EXÉCUTION - REVÊTEMENTS DE SOLS",
+                tasks: [
+                    {task: "Préparation supports (ragréage si nécessaire)", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Pose parquets selon échantillon validé", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "C", ST: "R"}},
+                    {task: "Pose carrelages / marbres selon échantillon", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "C", ST: "R"}},
+                    {task: "Ponçage et finition parquets", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Contrôle conformité échantillon et planéité", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Validation sols", roles: {MO: "-", DMO: "A", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "4. EXÉCUTION - REVÊTEMENTS MURAUX",
+                tasks: [
+                    {task: "Préparation supports (enduits, ponçage)", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Application peintures selon échantillons", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Pose faïences salles de bains selon plans", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "C", ST: "R"}},
+                    {task: "Pose papiers peints selon échantillons", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Contrôle conformité couleurs et finitions", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Validation revêtements muraux", roles: {MO: "-", DMO: "A", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "4. EXÉCUTION - CUISINES",
+                tasks: [
+                    {task: "Pose meubles de cuisine selon plans validés", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Installation plan de travail", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "C", ST: "R"}},
+                    {task: "Pose électroménager", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Raccordements eau / électricité", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "R"}},
+                    {task: "Tests fonctionnement tous équipements", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Validation cuisine", roles: {MO: "-", DMO: "A", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "5. SUIVI QUALITÉ ET CONTRÔLES",
+                tasks: [
+                    {task: "Visite hebdomadaire du Chef de Projet", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "A/R", CVL: "I", JP: "I", ORK: "-", ST: "I"}},
+                    {task: "Visite hebdomadaire Architectes-Déco", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "C", CVL: "A/R", JP: "A/R", ORK: "-", ST: "I"}},
+                    {task: "Visite du Maître d'Ouvrage / Déléguée", roles: {MO: "A/R", DMO: "A/R", MOE: "C", TDK: "C", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                    {task: "Compte rendu de visite dans Plan Radar", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                    {task: "Autocontrôle quotidien MOE", roles: {MO: "I", DMO: "C", MOE: "A/R", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Identification non-conformités", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "C"}},
+                    {task: "Création fiche réserve dans Plan Radar", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "6. RÉCEPTIONS ET LEVÉES DE RÉSERVES",
+                tasks: [
+                    {task: "Demande de réception provisoire", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "I", JP: "I", ORK: "-", ST: "C"}},
+                    {task: "Convocation réunion de réception (8j avant)", roles: {MO: "I", DMO: "A", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "C"}},
+                    {task: "Visite contradictoire de réception", roles: {MO: "A", DMO: "A", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "C"}},
+                    {task: "Qualification réserves (mineures/majeures)", roles: {MO: "C", DMO: "A", MOE: "C", TDK: "C", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Signature PV réception (DocuSign)", roles: {MO: "I", DMO: "A", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Exécution corrections et reprises", roles: {MO: "I", DMO: "C", MOE: "A", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Validation levée réserve", roles: {MO: "-", DMO: "A", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Visite complète finale contradictoire", roles: {MO: "A", DMO: "A", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "C"}},
+                    {task: "Signature PV réception définitive", roles: {MO: "A", DMO: "A", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "7. GESTION DE PROJET ET COORDINATION",
+                tasks: [
+                    {task: "Établissement planning initial détaillé", roles: {MO: "C", DMO: "A", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "C", ST: "C"}},
+                    {task: "Mise à jour hebdomadaire du planning", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "I", ST: "I"}},
+                    {task: "Animation des réunions", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "C", ST: "C"}},
+                    {task: "Rédaction compte rendu (sous 48h)", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                    {task: "Validation compte rendu (DocuSign)", roles: {MO: "I", DMO: "A", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Suivi budget global du projet", roles: {MO: "A", DMO: "A", MOE: "R", TDK: "R", CVL: "I", JP: "I", ORK: "C", ST: "-"}},
+                    {task: "Mise à jour quotidienne Plan Radar", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "C", ST: "C"}},
+                    {task: "Validations formelles dans Plan Radar", roles: {MO: "-", DMO: "A", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Communication régulière avec le client", roles: {MO: "I", DMO: "A", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "8. SITUATIONS DE PAIEMENT",
+                tasks: [
+                    {task: "Établissement situation mensuelle détaillée", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "I", JP: "I", ORK: "-", ST: "-"}},
+                    {task: "Vérification conformité situations", roles: {MO: "C", DMO: "A", MOE: "C", TDK: "C", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Validation situations pour paiement", roles: {MO: "A", DMO: "A", MOE: "C", TDK: "C", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Paiement situations validées (30j)", roles: {MO: "R", DMO: "A", MOE: "I", TDK: "I", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Validation factures honoraires", roles: {MO: "A", DMO: "A", MOE: "C", TDK: "C", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "9. DOCUMENTATION ET DOSSIERS",
+                tasks: [
+                    {task: "Plans d'exécution tous corps d'état", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "R"}},
+                    {task: "Plans de récolement (as-built)", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "C"}},
+                    {task: "Constitution progressive du DOE", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "C"}},
+                    {task: "Collecte notices techniques équipements", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "-", JP: "-", ORK: "C", ST: "R"}},
+                    {task: "Remise DOE complet (3 mois après RD)", roles: {MO: "I", DMO: "A", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                    {task: "Attestation conformité électrique (Consuel)", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "R"}},
+                ]
+            },
+            {
+                phase: "10. GESTION DES LITIGES",
+                tasks: [
+                    {task: "Identification et notification désaccord", roles: {MO: "R", DMO: "R", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "R", ST: "R"}},
+                    {task: "Organisation réunion de conciliation (15j)", roles: {MO: "C", DMO: "A", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "C", ST: "C"}},
+                    {task: "Proposition recours expert amiable", roles: {MO: "R", DMO: "R", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "R", ST: "-"}},
+                    {task: "Accord commun désignation expert", roles: {MO: "A", DMO: "A", MOE: "C", TDK: "C", CVL: "C", JP: "C", ORK: "C", ST: "-"}},
+                    {task: "Envoi mise en demeure LRAR", roles: {MO: "R", DMO: "R", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "R", ST: "-"}},
+                ]
+            },
+            {
+                phase: "11. DÉCORATION ET MOBILIER (FF&E)",
+                tasks: [
+                    {task: "Élaboration cahier de décoration", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Sourcing mobilier, luminaires, accessoires", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "C", ST: "-"}},
+                    {task: "Présentation sélection au client", roles: {MO: "C", DMO: "A", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Validation sélection mobilier/décoration", roles: {MO: "A", DMO: "A", MOE: "I", TDK: "I", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                    {task: "Gestion commandes mobilier/décoration", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "C", ST: "-"}},
+                    {task: "Installation et pose mobilier", roles: {MO: "I", DMO: "C", MOE: "C", TDK: "C", CVL: "R", JP: "R", ORK: "-", ST: "C"}},
+                    {task: "Stylisme final et ajustements", roles: {MO: "I", DMO: "C", MOE: "I", TDK: "I", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Validation installation finale", roles: {MO: "A", DMO: "A", MOE: "I", TDK: "I", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                ]
+            },
+            {
+                phase: "12. CLÔTURE DU PROJET",
+                tasks: [
+                    {task: "Vérification levée toutes réserves", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Organisation réception définitive", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                    {task: "Signature PV réception définitive", roles: {MO: "A", DMO: "A", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                    {task: "Remise clés définitives au client", roles: {MO: "I", DMO: "A", MOE: "R", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Remise DOE complet (papier + numérique)", roles: {MO: "I", DMO: "A", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                    {task: "Établissement décompte général final", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Paiement solde (hors retenue garantie)", roles: {MO: "R", DMO: "A", MOE: "I", TDK: "I", CVL: "-", JP: "-", ORK: "-", ST: "-"}},
+                    {task: "Archivage numérique tous documents", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "C", JP: "C", ORK: "-", ST: "-"}},
+                    {task: "Débriefing interne équipe projet", roles: {MO: "I", DMO: "C", MOE: "R", TDK: "R", CVL: "R", JP: "R", ORK: "-", ST: "-"}},
+                ]
+            }
+        ];
+
+        let currentData = raciData;
+
+        function renderTable(data = currentData) {
+            const tbody = document.getElementById('tableBody');
+            const emptyState = document.getElementById('emptyState');
+            tbody.innerHTML = '';
+
+            if (!data || data.length === 0 || data.every(section => section.tasks.length === 0)) {
+                emptyState.style.display = 'block';
+                updateStats(0, 0, 0);
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            let totalTasks = 0;
+
+            data.forEach(section => {
+                if (section.tasks.length > 0) {
+                    const phaseRow = tbody.insertRow();
+                    const phaseCell = phaseRow.insertCell();
+                    phaseCell.colSpan = 9;
+                    phaseCell.className = 'phase-header';
+                    phaseCell.textContent = section.phase;
+
+                    section.tasks.forEach(task => {
+                        totalTasks++;
+                        const row = tbody.insertRow();
+                        const taskCell = row.insertCell();
+                        taskCell.textContent = task.task;
+                        
+                        ['MO', 'DMO', 'MOE', 'TDK', 'CVL', 'JP', 'ORK', 'ST'].forEach(role => {
+                            const cell = row.insertCell();
+                            const value = task.roles[role];
+                            if (value && value !== '-') {
+                                const badge = document.createElement('span');
+                                badge.className = `role-badge ${value.split('/')[0]}`;
+                                badge.textContent = value;
+                                badge.title = getRoleDescription(value);
+                                cell.appendChild(badge);
+                            }
+                        });
+                    });
+                }
+            });
+
+            updateStats(totalTasks, data.length, totalTasks);
+        }
+
+        function getRoleDescription(role) {
+            const descriptions = {
+                'R': 'Responsible - Exécute la tâche',
+                'A': 'Accountable - Responsable final',
+                'C': 'Consulted - Consulté avant',
+                'I': 'Informed - Informé après',
+                'A/R': 'Accountable & Responsible - Responsable et exécutant'
+            };
+            return descriptions[role] || role;
+        }
+
+        function updateStats(total, phases, displayed) {
+            document.getElementById('totalTasks').textContent = raciData.reduce((sum, section) => sum + section.tasks.length, 0);
+            document.getElementById('totalPhases').textContent = raciData.length;
+            document.getElementById('displayedTasks').textContent = displayed;
+        }
+
+        function filterData() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const phaseFilter = document.getElementById('phaseFilter').value;
+
+            let filtered = raciData;
+
+            // Filtre par phase
+            if (phaseFilter) {
+                filtered = filtered.filter(section => section.phase.startsWith(phaseFilter));
+            }
+
+            // Filtre par recherche
+            if (searchTerm) {
+                filtered = filtered.map(section => ({
+                    ...section,
+                    tasks: section.tasks.filter(task => {
+                        const taskMatch = task.task.toLowerCase().includes(searchTerm);
+                        const roleMatch = Object.values(task.roles).some(role => 
+                            role.toLowerCase().includes(searchTerm)
+                        );
+                        return taskMatch || roleMatch;
+                    })
+                })).filter(section => section.tasks.length > 0);
+            }
+
+            currentData = filtered;
+            renderTable(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('phaseFilter').value = '';
+            currentData = raciData;
+            renderTable();
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', filterData);
+        document.getElementById('phaseFilter').addEventListener('change', filterData);
+
+        // Initialisation
+        renderTable();
+
+        // Raccourcis clavier
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+            if (e.ctrlKey && e.key === 'p') {
+                e.preventDefault();
+                window.print();
+            }
+            if (e.key === 'Escape') {
+                resetFilters();
+            }
+        });
+    </script>
+</body>
+</html>
