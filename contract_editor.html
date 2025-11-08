@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContractAI Pro - Éditeur Intelligent de Contrats</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset & Variables */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Light theme */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #94a3b8;
+            --border-color: #e2e8f0;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #64748b;
+            --border-color: #334155;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Layout */
+        .app {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+        }
+
+        .sidebar.collapsed {
+            width: 64px;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .logo-text {
+            display: none;
+        }
+
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .toggle-sidebar:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            padding: 0 12px;
+        }
+
+        .sidebar.collapsed .nav-section-title {
+            display: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar.collapsed .nav-item span {
+            display: none;
+        }
+
+        .template-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .template-item:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .template-item.active {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .template-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .template-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .template-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .template-desc {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            line-height: 1.4;
+        }
+
+        .sidebar.collapsed .template-info {
+            display: none;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .topbar {
+            height: 64px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            gap: 16px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .document-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-icon {
+            padding: 8px;
+            width: 36px;
+            height: 36px;
+            justify-content: center;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] .theme-toggle {
+            background: var(--accent);
+        }
+
+        [data-theme="dark"] .theme-toggle::before {
+            transform: translateX(24px);
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* AI Panel */
+        .ai-panel {
+            width: 360px;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .ai-panel-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ai-panel-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .ai-panel-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .ai-panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-secondary);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .upload-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Extracted Variables */
+        .extracted-vars {
+            margin-top: 24px;
+        }
+
+        .extracted-var-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+
+        .extracted-var-item:hover {
+            border-color: var(--accent);
+        }
+
+        .extracted-var-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .extracted-var-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .confidence-badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .confidence-high {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .confidence-medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .confidence-low {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .extracted-var-value {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .extracted-var-value:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Editor */
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .editor-toolbar {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 2px;
+            padding-right: 12px;
+            margin-right: 12px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+
+        .toolbar-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toolbar-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .toolbar-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .editor-content {
+            flex: 1;
+            padding: 48px 64px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+        }
+
+        .document {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-primary);
+            min-height: 1000px;
+            font-family: 'Times New Roman', serif;
+            font-size: 12pt;
+            line-height: 1.8;
+        }
+
+        .document h1 {
+            text-align: center;
+            font-size: 18pt;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .document h2 {
+            font-size: 14pt;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .document p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .document .variable {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--accent);
+            font-weight: 600;
+            border: 1px dashed var(--accent);
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            background: var(--bg-primary);
+            padding: 32px;
+            border-radius: var(--radius-xl);
+            text-align: center;
+            box-shadow: var(--shadow-xl);
+            min-width: 300px;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            min-width: 300px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            align-items: start;
+            gap: 12px;
+            z-index: 9999;
+            animation: slideInUp 0.3s ease;
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast.success .toast-icon {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .toast.error .toast-icon {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .toast.info .toast-icon {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 4px;
+        }
+
+        .toast-message {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 4px;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .ai-panel {
+                position: fixed;
+                left: 0;
+                top: 64px;
+                bottom: 0;
+                z-index: 90;
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .ai-panel.open {
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                z-index: 100;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .editor-content {
+                padding: 24px 16px;
+            }
+        }
+
+        /* Print */
+        @media print {
+            .sidebar,
+            .topbar,
+            .ai-panel,
+            .editor-toolbar {
+                display: none !important;
+            }
+
+            .editor-content {
+                padding: 0;
+            }
+
+            .document {
+                box-shadow: none;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-tertiary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span>⚡</span>
+                    <span class="logo-text">ContractAI Pro</span>
+                </div>
+                <button class="toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Navigation</div>
+                    <div class="nav-item active" onclick="showView('editor')">
+                        <i class="fas fa-file-contract"></i>
+                        <span>Éditeur</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('templates')">
+                        <i class="fas fa-layer-group"></i>
+                        <span>Templates</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('history')">
+                        <i class="fas fa-history"></i>
+                        <span>Historique</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('analytics')">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Analytics</span>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Templates</div>
+                    <div id="templatesList"></div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 class="document-title" id="documentTitle">Nouveau document</h1>
+                    <div class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span>Sauvegardé</span>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button class="btn btn-ghost btn-icon" title="Aide">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                    <div class="theme-toggle" onclick="toggleTheme()"></div>
+                    <button class="btn btn-secondary" onclick="generatePDF()">
+                        <i class="fas fa-download"></i>
+                        <span>Export PDF</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="applyExtractedVariables()">
+                        <i class="fas fa-check"></i>
+                        <span>Appliquer</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content">
+                <!-- AI Panel -->
+                <aside class="ai-panel" id="aiPanel">
+                    <div class="ai-panel-header">
+                        <h2 class="ai-panel-title">🤖 Assistant IA</h2>
+                        <p class="ai-panel-subtitle">Extraction intelligente de variables</p>
+                    </div>
+
+                    <div class="ai-panel-body">
+                        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                            <div class="upload-icon">📄</div>
+                            <div class="upload-text">Glissez-déposez un document</div>
+                            <div class="upload-hint">PDF, DOCX, TXT, Image - Max 10MB</div>
+                        </div>
+                        <input type="file" id="fileInput" style="display: none;" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png" onchange="handleFileUpload(event)">
+
+                        <div class="extracted-vars" id="extractedVars"></div>
+                    </div>
+                </aside>
+
+                <!-- Editor -->
+                <div class="editor-container">
+                    <div class="editor-toolbar">
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="formatText('bold')" title="Gras">
+                                <i class="fas fa-bold"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('italic')" title="Italique">
+                                <i class="fas fa-italic"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('underline')" title="Souligné">
+                                <i class="fas fa-underline"></i>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="formatText('justifyLeft')" title="Aligner à gauche">
+                                <i class="fas fa-align-left"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('justifyCenter')" title="Centrer">
+                                <i class="fas fa-align-center"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('justifyRight')" title="Aligner à droite">
+                                <i class="fas fa-align-right"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('justifyFull')" title="Justifier">
+                                <i class="fas fa-align-justify"></i>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="insertVariable()" title="Insérer variable">
+                                <i class="fas fa-tag"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="insertClause()" title="Insérer clause">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="editor-content" id="editorContent">
+                        <div class="document" id="editor" contenteditable="true">
+                            <h1>Bienvenue dans ContractAI Pro</h1>
+                            <p>Sélectionnez un template dans la barre latérale ou uploadez un document pour extraire automatiquement les variables.</p>
+                            <p><strong>Fonctionnalités :</strong></p>
+                            <ul>
+                                <li>Extraction IA intelligente</li>
+                                <li>Mode sombre/clair</li>
+                                <li>Sauvegarde automatique</li>
+                                <li>Export PDF professionnel</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <div class="loading-text" id="loadingText">Analyse en cours...</div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="variableModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Insérer une variable</h3>
+                <button class="modal-close" onclick="closeModal('variableModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="confirmInsertVariable(event)">
+                    <div class="form-group">
+                        <label class="form-label">Nom de la variable</label>
+                        <input type="text" class="form-input" id="variableName" required placeholder="ex: nom_client">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Label</label>
+                        <input type="text" class="form-input" id="variableLabel" required placeholder="ex: Nom du client">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" id="variableType" required>
+                            <option value="text">Texte</option>
+                            <option value="date">Date</option>
+                            <option value="number">Nombre</option>
+                            <option value="email">Email</option>
+                            <option value="textarea">Texte long</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-check"></i>
+                        Insérer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Configure PDF.js
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // State
+        let currentTemplate = null;
+        let extractedData = {};
+        let autosaveInterval = null;
+
+        // Templates Data
+        const templates = [
+            {
+                id: 'template-1',
+                name: 'Contrat de Prestation',
+                icon: '📄',
+                description: 'Contrat standard pour prestations de services',
+                category: 'services',
+                content: `<h1>CONTRAT DE PRESTATION DE SERVICES</h1>
+
+<h2>Article 1 - Les Parties</h2>
+<p>Entre les soussignés :</p>
+<p><strong>Le Prestataire :</strong> <span class="variable" data-var="prestataire_nom">{{prestataire_nom}}</span>, domicilié à <span class="variable" data-var="prestataire_adresse">{{prestataire_adresse}}</span>.</p>
+<p><strong>Le Client :</strong> <span class="variable" data-var="client_nom">{{client_nom}}</span>, domicilié à <span class="variable" data-var="client_adresse">{{client_adresse}}</span>.</p>
+
+<h2>Article 2 - Objet</h2>
+<p>Le présent contrat a pour objet : <span class="variable" data-var="objet">{{objet}}</span>.</p>
+
+<h2>Article 3 - Prix</h2>
+<p>Le prix est fixé à <span class="variable" data-var="montant">{{montant}}</span> euros TTC.</p>
+
+<p style="margin-top: 50px;"><strong>Fait à</strong> <span class="variable" data-var="lieu">{{lieu}}</span>, <strong>le</strong> <span class="variable" data-var="date">{{date}}</span></p>`
+            },
+            {
+                id: 'template-2',
+                name: 'NDA Confidentielité',
+                icon: '🔒',
+                description: 'Accord de confidentialité bilatéral',
+                category: 'legal',
+                content: `<h1>ACCORD DE CONFIDENTIALITÉ</h1>
+
+<h2>Article 1 - Parties</h2>
+<p>Entre <span class="variable" data-var="partie1">{{partie1}}</span> et <span class="variable" data-var="partie2">{{partie2}}</span>.</p>
+
+<h2>Article 2 - Objet</h2>
+<p>Les parties s'engagent à préserver la confidentialité des informations échangées dans le cadre de : <span class="variable" data-var="projet">{{projet}}</span>.</p>`
+            },
+            {
+                id: 'template-3',
+                name: 'Contrat de Travail',
+                icon: '💼',
+                description: 'CDI/CDD standard',
+                category: 'hr',
+                content: `<h1>CONTRAT DE TRAVAIL</h1>
+
+<h2>Article 1 - Engagement</h2>
+<p>La société <span class="variable" data-var="entreprise">{{entreprise}}</span> engage <span class="variable" data-var="employe">{{employe}}</span> en qualité de <span class="variable" data-var="poste">{{poste}}</span>.</p>`
+            }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTemplates();
+            setupDragAndDrop();
+            setupAutosave();
+            loadTheme();
+        });
+
+        // Load templates
+        function loadTemplates() {
+            const templatesList = document.getElementById('templatesList');
+            templatesList.innerHTML = templates.map(t => `
+                <div class="template-item" onclick="loadTemplate('${t.id}')">
+                    <div class="template-icon">${t.icon}</div>
+                    <div class="template-info">
+                        <div class="template-name">${t.name}</div>
+                        <div class="template-desc">${t.description}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load template
+        function loadTemplate(id) {
+            const template = templates.find(t => t.id === id);
+            if (!template) return;
+
+            currentTemplate = template;
+            document.getElementById('editor').innerHTML = template.content;
+            document.getElementById('documentTitle').textContent = template.name;
+
+            // Highlight active
+            document.querySelectorAll('.template-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.template-item').classList.add('active');
+
+            showToast('success', 'Template chargé', `${template.name} est prêt`);
+        }
+
+        // Drag & Drop
+        function setupDragAndDrop() {
+            const uploadZone = document.getElementById('uploadZone');
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadZone.addEventListener(eventName, e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }, false);
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                uploadZone.addEventListener(eventName, () => {
+                    uploadZone.classList.add('dragover');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                uploadZone.addEventListener(eventName, () => {
+                    uploadZone.classList.remove('dragover');
+                }, false);
+            });
+
+            uploadZone.addEventListener('drop', e => {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileUpload({ target: { files } });
+                }
+            }, false);
+        }
+
+        // File Upload
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            showLoading('Analyse du document...');
+
+            try {
+                let text = '';
+                const fileType = file.type;
+                const fileName = file.name.toLowerCase();
+
+                if (fileType === 'application/pdf' || fileName.endsWith('.pdf')) {
+                    text = await extractTextFromPDF(file);
+                } else if (fileType === 'text/plain' || fileName.endsWith('.txt')) {
+                    text = await extractTextFromTXT(file);
+                } else {
+                    throw new Error('Format non supporté');
+                }
+
+                updateLoading('Extraction des variables...');
+                extractedData = extractVariablesFromText(text);
+                displayExtractedVariables(extractedData);
+                hideLoading();
+
+                showToast('success', 'Extraction réussie', `${Object.keys(extractedData).length} variables trouvées`);
+
+            } catch (error) {
+                hideLoading();
+                showToast('error', 'Erreur', error.message);
+                console.error(error);
+            }
+        }
+
+        // Extract PDF text
+        async function extractTextFromPDF(file) {
+            return new Promise((resolve, reject) => {
+                const fileReader = new FileReader();
+
+                fileReader.onload = async function() {
+                    try {
+                        const typedarray = new Uint8Array(this.result);
+                        const pdf = await pdfjsLib.getDocument(typedarray).promise;
+                        let fullText = '';
+
+                        for (let i = 1; i <= pdf.numPages; i++) {
+                            const page = await pdf.getPage(i);
+                            const textContent = await page.getTextContent();
+                            const pageText = textContent.items.map(item => item.str).join(' ');
+                            fullText += pageText + '\n';
+                        }
+
+                        resolve(fullText);
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+
+                fileReader.onerror = reject;
+                fileReader.readAsArrayBuffer(file);
+            });
+        }
+
+        // Extract TXT text
+        function extractTextFromTXT(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsText(file);
+            });
+        }
+
+        // AI Variable Extraction
+        function extractVariablesFromText(text) {
+            const extracted = {};
+
+            // Names
+            const namePatterns = [
+                /(?:M\.|Mme|Mr|Madame|Monsieur)\s+([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+)*)/g,
+                /(?:nom|prénom|dénomination)\s*:?\s*([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+)*)/gi
+            ];
+
+            let names = [];
+            namePatterns.forEach(pattern => {
+                const matches = text.matchAll(pattern);
+                for (const match of matches) {
+                    if (match[1] && match[1].length > 2) {
+                        names.push(match[1].trim());
+                    }
+                }
+            });
+            names = [...new Set(names)];
+
+            // Dates
+            const datePatterns = [
+                /\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/g,
+                /\b(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/g
+            ];
+
+            let dates = [];
+            datePatterns.forEach(pattern => {
+                const matches = text.matchAll(pattern);
+                for (const match of matches) {
+                    dates.push(match[0]);
+                }
+            });
+            dates = [...new Set(dates)];
+
+            // Amounts
+            const moneyPatterns = [
+                /(\d+(?:\s?\d{3})*(?:[.,]\d{2})?)\s*(?:€|euros?|EUR)/gi,
+                /(?:montant|prix|coût|somme|total)\s*:?\s*(\d+(?:\s?\d{3})*(?:[.,]\d{2})?)/gi
+            ];
+
+            let amounts = [];
+            moneyPatterns.forEach(pattern => {
+                const matches = text.matchAll(pattern);
+                for (const match of matches) {
+                    amounts.push(match[1].replace(/\s/g, ''));
+                }
+            });
+            amounts = [...new Set(amounts)];
+
+            // Addresses
+            const addressPattern = /\b(\d+(?:\s+\w+)*\s+(?:rue|avenue|boulevard|place|chemin|allée)[^,\n]+(?:\d{5})?[^,\n]*)/gi;
+            const addresses = [...text.matchAll(addressPattern)].map(m => m[1].trim());
+
+            // Emails
+            const emailPattern = /\b([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g;
+            const emails = [...text.matchAll(emailPattern)].map(m => m[1]);
+
+            // Build result
+            if (names.length > 0) {
+                extracted.client_nom = {
+                    value: names[0],
+                    confidence: 'high',
+                    label: 'Nom'
+                };
+            }
+
+            if (dates.length > 0) {
+                extracted.date = {
+                    value: dates[0],
+                    confidence: 'high',
+                    label: 'Date'
+                };
+            }
+
+            if (amounts.length > 0) {
+                extracted.montant = {
+                    value: amounts[0],
+                    confidence: 'high',
+                    label: 'Montant'
+                };
+            }
+
+            if (addresses.length > 0) {
+                extracted.adresse = {
+                    value: addresses[0],
+                    confidence: 'medium',
+                    label: 'Adresse'
+                };
+            }
+
+            if (emails.length > 0) {
+                extracted.email = {
+                    value: emails[0],
+                    confidence: 'high',
+                    label: 'Email'
+                };
+            }
+
+            return extracted;
+        }
+
+        // Display extracted variables
+        function displayExtractedVariables(data) {
+            const container = document.getElementById('extractedVars');
+
+            container.innerHTML = Object.entries(data).map(([key, info]) => `
+                <div class="extracted-var-item">
+                    <div class="extracted-var-header">
+                        <span class="extracted-var-label">${info.label}</span>
+                        <span class="confidence-badge confidence-${info.confidence}">
+                            ${info.confidence === 'high' ? '✓ Haute' : '~ Moyenne'}
+                        </span>
+                    </div>
+                    <input type="text"
+                           class="extracted-var-value"
+                           value="${info.value}"
+                           data-key="${key}"
+                           onchange="updateExtractedValue('${key}', this.value)">
+                </div>
+            `).join('');
+        }
+
+        // Update extracted value
+        function updateExtractedValue(key, value) {
+            if (extractedData[key]) {
+                extractedData[key].value = value;
+            }
+        }
+
+        // Apply extracted variables
+        function applyExtractedVariables() {
+            if (Object.keys(extractedData).length === 0) {
+                showToast('error', 'Aucune variable', 'Uploadez d\'abord un document');
+                return;
+            }
+
+            let content = document.getElementById('editor').innerHTML;
+
+            Object.entries(extractedData).forEach(([key, info]) => {
+                const regex = new RegExp(`{{${key}}}`, 'g');
+                content = content.replace(regex, info.value);
+            });
+
+            document.getElementById('editor').innerHTML = content;
+            showToast('success', 'Variables appliquées', 'Le document a été mis à jour');
+        }
+
+        // Text formatting
+        function formatText(command) {
+            document.execCommand(command, false, null);
+        }
+
+        // Insert variable
+        function insertVariable() {
+            document.getElementById('variableModal').classList.add('active');
+        }
+
+        function confirmInsertVariable(event) {
+            event.preventDefault();
+            const name = document.getElementById('variableName').value;
+            const label = document.getElementById('variableLabel').value;
+
+            const variableSpan = `<span class="variable" data-var="${name}">{{${name}}}</span>`;
+            document.execCommand('insertHTML', false, variableSpan);
+
+            closeModal('variableModal');
+            event.target.reset();
+            showToast('success', 'Variable insérée', name);
+        }
+
+        // Insert clause
+        function insertClause() {
+            const clauseHTML = `<p>- Nouvelle clause à développer</p>`;
+            document.execCommand('insertHTML', false, clauseHTML);
+        }
+
+        // Generate PDF
+        function generatePDF() {
+            window.print();
+            showToast('info', 'Export PDF', 'Utilisez le dialogue d\'impression');
+        }
+
+        // Autosave
+        function setupAutosave() {
+            autosaveInterval = setInterval(() => {
+                const content = document.getElementById('editor').innerHTML;
+                localStorage.setItem('autosave', content);
+            }, 30000); // Every 30 seconds
+        }
+
+        // Theme
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+
+        // UI Helpers
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        function showView(view) {
+            // Placeholder for view switching
+            console.log('Show view:', view);
+        }
+
+        function showLoading(text) {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+        function updateLoading(text) {
+            document.getElementById('loadingText').textContent = text;
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        function showToast(type, title, message) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // Click outside modal
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', e => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

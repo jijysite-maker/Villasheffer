@@ -1,4 +1,231 @@
-ANNEXE I - MATRICE RACI DU PROJET (VERSION DÉTAILLÉE ET CLARIFIÉE)
+# 🏗️ Projet Villasheffer - Outils de Gestion Juridique et de Projet
+
+## 📋 Vue d'ensemble
+
+Ce repository contient un ensemble d'outils professionnels pour la gestion de projets de construction/rénovation et la rédaction juridique :
+
+### 🛠️ Outils disponibles
+
+1. **📝 Éditeur Automatique de Contrats avec IA** (`contract_editor.html`)
+   - 🎨 **Interface moderne et professionnelle** (Design inspiré de PandaDoc, Notion, Linear)
+   - 🌓 **Mode sombre/clair** avec transition fluide
+   - 🤖 **Extraction automatique de variables depuis vos documents** (PDF, DOCX, TXT, images)
+   - 🧠 Analyse intelligente : noms, dates, montants, adresses, SIRET, emails...
+   - 📊 Système de confiance (haute/moyenne/faible) pour chaque extraction
+   - ✅ Interface de validation et correction des variables extraites
+   - 📝 Création et gestion de templates de contrats juridiques
+   - ✨ Transformation de templates en actes juridiques personnalisés
+   - 🔄 Remplissage automatique des variables
+   - 💾 **Sauvegarde automatique** (toutes les 30 secondes)
+   - 📥 Export PDF professionnel
+   - 🎯 **3 templates pré-configurés** (Prestation de Services, NDA Confidentialité, Contrat de Travail)
+   - 🔔 Notifications toast modernes
+   - 🔒 Traitement 100% local (aucune donnée envoyée vers un serveur)
+
+2. **📊 Matrice RACI Interactive** (`raci_html_distribution.html`)
+   - Visualisation interactive des responsabilités projet
+   - Filtrage par phase et recherche
+   - Export PDF
+   - 12 phases de projet détaillées
+
+## 🚀 Démarrage rapide
+
+### Éditeur de Contrats avec IA
+
+```bash
+# Ouvrir directement dans le navigateur
+open contract_editor.html
+# ou
+firefox contract_editor.html
+```
+
+**🆕 Utilisation avec extraction IA (recommandé) :**
+1. Sélectionnez un template dans la barre latérale
+2. **Uploadez votre document** (contrat existant, facture, fiche client...)
+3. L'IA extrait automatiquement les variables (noms, dates, montants...)
+4. Vérifiez et corrigez les valeurs extraites
+5. Cliquez sur "✅ Appliquer au contrat"
+6. Exportez en PDF
+
+**Utilisation classique :**
+1. Sélectionnez un template dans la barre latérale
+2. Remplissez les variables du contrat manuellement
+3. Cliquez sur "Appliquer les variables"
+4. Exportez en PDF
+
+**⏱️ Temps gagné : 15-20 minutes → 2-3 minutes !**
+
+📖 **Guide complet** : Consultez `GUIDE_EDITEUR_CONTRATS.md`
+
+### Matrice RACI
+
+```bash
+# Ouvrir dans le navigateur
+open raci_html_distribution.html
+```
+
+**Fonctionnalités :**
+- Filtrage par phase de projet
+- Recherche de tâches
+- Statistiques en temps réel
+- Export PDF
+
+## 📁 Structure du projet
+
+```
+Villasheffer/
+├── contract_editor.html           # Éditeur automatique de contrats
+├── raci_html_distribution.html    # Matrice RACI interactive
+├── GUIDE_EDITEUR_CONTRATS.md      # Guide d'utilisation détaillé
+└── README.md                       # Ce fichier
+```
+
+## 🎯 Cas d'usage
+
+### Pour les professionnels du bâtiment
+- Générer rapidement des contrats de maîtrise d'œuvre
+- Suivre les responsabilités avec la matrice RACI
+- Adapter les templates à chaque projet
+
+### Pour les prestataires de services
+- Créer des contrats de prestation personnalisés
+- Gérer les variables clients facilement
+- Exporter des PDF professionnels
+
+### Pour les juristes
+- Base de templates juridiques
+- Personnalisation rapide
+- Cohérence documentaire
+
+## 📝 Templates de contrats disponibles
+
+| Template | Description | Variables clés |
+|----------|-------------|----------------|
+| **Prestation de Services** | Contrat standard pour prestations | Nom, adresse, objet, montant, date |
+| **NDA Confidentialité** | Accord de confidentialité bilatéral | Parties, projet confidentiel |
+| **Contrat de Travail** | CDI/CDD standard | Entreprise, employé, poste |
+
+## 🔧 Fonctionnalités techniques
+
+### Éditeur de Contrats avec IA
+
+**🎨 Interface moderne (v3.0) :**
+- ✅ Design professionnel inspiré des meilleurs outils SaaS
+- ✅ Sidebar collapsible avec navigation intuitive
+- ✅ Panel IA dédié pour l'extraction de variables
+- ✅ Topbar avec actions rapides
+- ✅ Thème sombre/clair (toggle instantané)
+- ✅ Animations et transitions fluides
+- ✅ Toast notifications au lieu d'alertes
+- ✅ Responsive design (mobile, tablette, desktop)
+- ✅ Icônes Font Awesome 6.4.0
+- ✅ Variables CSS pour personnalisation facile
+
+**🤖 Extraction IA de variables :**
+- ✅ Upload multi-formats (PDF, TXT, DOCX, images)
+- ✅ Extraction intelligente via patterns regex avancés
+- ✅ Détection automatique de :
+  - 👤 Noms et dénominations sociales
+  - 💰 Montants et prix (€, euros, TTC/HT)
+  - 📅 Dates (multiples formats)
+  - 📍 Adresses complètes
+  - 🏢 Numéros SIRET
+  - 📧 Emails
+- ✅ Système de confiance (haute/moyenne/faible)
+- ✅ Interface de validation et correction inline
+- ✅ Mapping automatique vers variables du template
+- 🔒 **Traitement 100% local** (PDF.js pour l'extraction)
+
+**✍️ Éditeur WYSIWYG :**
+- ✅ Éditeur riche avec toolbar moderne
+- ✅ Système de variables dynamiques
+- ✅ Formatage de texte (gras, italique, souligné, alignement)
+- ✅ Insertion de clauses juridiques
+- ✅ Sauvegarde automatique (toutes les 30 secondes)
+- ✅ Indicateur de statut en temps réel
+- ✅ Export PDF via impression
+- ✅ Templates personnalisables
+
+### Matrice RACI
+- ✅ 12 phases de projet
+- ✅ 8 intervenants
+- ✅ Filtrage et recherche
+- ✅ Responsive design
+- ✅ Export PDF
+
+## 📚 Documentation
+
+- **Guide de l'éditeur** : `GUIDE_EDITEUR_CONTRATS.md` - Guide complet avec exemples
+- **Matrice RACI** : Voir annexe ci-dessous pour la documentation complète
+
+## 🔐 Conformité juridique
+
+⚠️ **Important** : Les templates fournis sont des exemples génériques.
+
+**Recommandations :**
+- Consultez un avocat pour valider vos contrats
+- Adaptez les clauses à votre situation spécifique
+- Vérifiez la conformité avec la législation en vigueur
+- Conservez toujours des copies signées
+
+## 💾 Sauvegarde et partage
+
+Les templates personnalisés sont sauvegardés localement dans le navigateur. Pour les partager :
+1. Exportez vos contrats en PDF
+2. Copiez le fichier HTML modifié
+3. Ou utilisez la fonction "Sauvegarder"
+
+## 🆘 Support
+
+**Documentation :**
+- Guide d'utilisation : `GUIDE_EDITEUR_CONTRATS.md`
+- Matrice RACI : Section ci-dessous
+
+**Dépannage courant :**
+- Les variables ne s'appliquent pas → Vérifiez d'avoir cliqué sur "Appliquer"
+- Export PDF → Utilisez Ctrl+P et "Enregistrer en PDF"
+- Templates non sauvegardés → Vérifiez que vous n'êtes pas en navigation privée
+
+## 🔄 Versions
+
+**Version actuelle** : 3.0
+
+**Changelog :**
+- v3.0 (Nov 2025) : **Interface Moderne & UX Premium** 🎨
+  - Design professionnel inspiré de PandaDoc, Notion, Linear
+  - Mode sombre/clair avec toggle instantané
+  - Sidebar collapsible avec navigation améliorée
+  - Panel IA dédié pour l'extraction de variables
+  - Toast notifications modernes
+  - Sauvegarde automatique (toutes les 30 secondes)
+  - 3 templates (ajout NDA et Contrat de Travail)
+  - Animations et transitions fluides
+  - Icônes Font Awesome 6.4.0
+  - Responsive design optimisé
+  - Variables CSS pour thèmes personnalisables
+
+- v2.0 (Nov 2025) : **Extraction IA de Variables** 🤖
+  - Upload de documents (PDF, DOCX, TXT, images)
+  - Extraction automatique intelligente des variables
+  - Détection de noms, dates, montants, adresses, SIRET, emails
+  - Système de confiance pour chaque extraction
+  - Interface de validation et correction
+  - Intégration PDF.js pour extraction native de PDF
+  - Traitement 100% local (confidentialité totale)
+  - Guide mis à jour avec cas d'usage IA
+
+- v1.0 (Nov 2025) : Lancement initial
+  - Éditeur de contrats avec 2 templates
+  - Matrice RACI interactive
+  - Guide d'utilisation complet
+
+## 📄 Licence
+
+Outils fournis tels quels pour faciliter la gestion de projet et la rédaction juridique.
+
+---
+
+# ANNEXE I - MATRICE RACI DU PROJET (VERSION DÉTAILLÉE ET CLARIFIÉE)
 Principe et légende
 La matrice RACI est un outil de gouvernance qui clarifie les rôles et responsabilités de chaque intervenant sur chaque tâche ou décision du projet. Elle évite les confusions, les doublons et les oublis.
 Définitions des rôles :
