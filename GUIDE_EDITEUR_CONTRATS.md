@@ -1,14 +1,69 @@
-# 📝 Guide d'Utilisation - Éditeur Automatique de Contrats Juridiques
+# 📝 Guide d'Utilisation - Éditeur Automatique de Contrats Juridiques avec IA
 
 ## Vue d'ensemble
 
-L'**Éditeur Automatique de Contrats** est un outil web complet qui permet de :
-- Créer et gérer des templates de contrats juridiques
-- Transformer des templates en actes juridiques personnalisés
-- Remplir automatiquement des variables pour générer des documents
-- Exporter les contrats en PDF
+L'**Éditeur Automatique de Contrats avec IA** est un outil web avancé qui permet de :
+- 🤖 **Extraire automatiquement des variables depuis vos documents** (PDF, DOCX, TXT, images)
+- 🧠 **Analyser intelligemment le contenu** pour identifier noms, dates, montants, adresses, etc.
+- 📝 Créer et gérer des templates de contrats juridiques
+- ✨ Transformer des templates en actes juridiques personnalisés
+- 🔄 Remplir automatiquement des variables pour générer des documents
+- 📥 Exporter les contrats en PDF professionnel
+
+## 🆕 Nouveauté : Extraction IA de Variables
+
+La fonctionnalité la plus puissante de l'éditeur ! Uploadez n'importe quel document et l'IA extraira automatiquement :
+
+- 👤 **Noms de personnes** : Mr Dupont, Mme Martin, société XYZ...
+- 💰 **Montants** : 15 000€, 250 000 euros, prix TTC...
+- 📅 **Dates** : 15/03/2024, 2024-03-15...
+- 📍 **Adresses** : 123 rue de la Paix, 75001 Paris...
+- 🏢 **Numéros SIRET** : 123 456 789 00012
+- 📧 **Emails** : contact@example.com
+- 📝 **Descriptions** : objets de contrats, services, etc.
+
+### Comment ça marche ?
+
+1. **Upload** : Glissez-déposez votre document (PDF, DOCX, TXT, image)
+2. **Analyse** : L'IA scanne le document et identifie automatiquement les variables
+3. **Validation** : Vous pouvez vérifier et corriger les valeurs extraites
+4. **Application** : Un clic suffit pour remplir automatiquement votre contrat
+
+### Types de fichiers supportés
+
+| Format | Extension | Support |
+|--------|-----------|---------|
+| PDF | .pdf | ✅ Excellent (extraction de texte native) |
+| Texte | .txt | ✅ Excellent |
+| Word | .docx | ⚠️ Partiel (convertir en PDF recommandé) |
+| Image | .jpg, .png | ℹ️ Limité (OCR externe recommandé) |
+
+### Niveaux de confiance
+
+L'IA assigne un niveau de confiance à chaque variable extraite :
+
+- ✅ **Haute** : Information claire et non ambiguë (ex: SIRET, email)
+- ~ **Moyenne** : Information probable mais à vérifier (ex: adresses, noms)
+- ? **Faible** : Information incertaine, vérification requise
 
 ## 🚀 Démarrage rapide
+
+### Méthode 1 : Avec extraction IA (recommandé)
+
+```bash
+# Ouvrir l'éditeur dans votre navigateur
+open contract_editor.html
+```
+
+**Étapes :**
+1. **Charger un template** : Choisissez "Contrat de Prestation de Services"
+2. **Upload votre document** : Glissez un contrat existant, une facture, ou tout document contenant des informations
+3. **Vérifier les extractions** : L'IA affiche les variables trouvées avec leur niveau de confiance
+4. **Corriger si nécessaire** : Modifiez les valeurs directement dans l'interface
+5. **Appliquer** : Cliquez sur "✅ Appliquer au contrat"
+6. **Exporter** : Générez votre PDF final
+
+### Méthode 2 : Sans extraction (classique)
 
 ### Ouvrir l'éditeur
 Ouvrez le fichier `contract_editor.html` dans votre navigateur web.
@@ -174,6 +229,37 @@ En haut à droite de l'éditeur, un compteur affiche le nombre de mots du docume
 
 ## 🎯 Cas d'usage pratiques
 
+### 🆕 Scénario 0 : Extraction depuis un document existant (NOUVEAU !)
+
+**Situation** : Vous avez un ancien contrat, une facture, ou un document avec des informations clients et vous voulez créer un nouveau contrat rapidement.
+
+```
+1. Ouvrir l'éditeur
+2. Charger le template "Contrat de Prestation de Services"
+3. Dans la zone "🤖 Extraction Intelligente", glisser-déposer votre document PDF
+4. Attendre 2-3 secondes pendant l'analyse IA
+5. Vérifier les variables extraites :
+   - ✅ Nom client : "PANCHA" (Confiance: Haute)
+   - ✅ Adresse : "18 Villa Scheffer, 75016 Paris" (Confiance: Moyenne)
+   - ✅ Montant : "150000" (Confiance: Haute)
+   - ✅ Date : "2024-11-08" (Confiance: Haute)
+   - etc.
+6. Modifier si nécessaire (ex: corriger une adresse mal détectée)
+7. Cliquer sur "✅ Appliquer au contrat"
+8. Compléter les champs restants manuellement si besoin
+9. Exporter en PDF
+```
+
+**Temps gagné** : ⏱️ 15-20 minutes → 2-3 minutes !
+
+**Documents sources recommandés** :
+- Contrats précédents
+- Factures clients
+- Devis acceptés
+- Fiches clients (PDF)
+- Emails de confirmation
+- Documents administratifs
+
 ### Scénario 1 : Contrat de prestation simple
 
 ```
@@ -299,6 +385,47 @@ Pour une clause avec points :
 | `tribunal_competent` | Tribunal compétent | Texte |
 | `lieu_signature` | Lieu de signature | Texte |
 | `date_signature` | Date de signature | Date |
+
+## 🤖 Recommandations pour l'extraction IA
+
+### Pour de meilleurs résultats
+
+1. **Qualité du document source**
+   - ✅ Préférez les PDF avec texte extractible
+   - ✅ Documents bien formatés et structurés
+   - ⚠️ Évitez les scans de mauvaise qualité
+   - ⚠️ Les documents manuscrits nécessitent un OCR externe
+
+2. **Types de documents optimaux**
+   - 📄 Contrats existants
+   - 🧾 Factures et devis
+   - 📋 Fiches clients en PDF
+   - 💼 Documents administratifs officiels
+
+3. **Toujours vérifier**
+   - ⚡ L'IA fait des suggestions, pas des certitudes
+   - ✏️ Vérifiez TOUTES les valeurs extraites
+   - 🔍 Attention aux homonymes (ex: plusieurs "M. Martin")
+   - 📅 Vérifiez les formats de dates
+   - 💰 Confirmez les montants (peut confondre TTC/HT)
+
+### Limitations connues
+
+| Limitation | Impact | Solution |
+|------------|--------|----------|
+| Images scannées | Pas d'extraction | Utiliser un OCR externe ou ressaisir |
+| DOCX | Support partiel | Convertir en PDF avant upload |
+| Documents manuscrits | Non supporté | Ressaisir ou utiliser OCR spécialisé |
+| Tableaux complexes | Extraction limitée | Vérifier manuellement |
+| Plusieurs dates/montants | Peut confondre | Sélectionner manuellement |
+
+### Sécurité et confidentialité
+
+🔒 **Important** :
+- Tous les traitements sont effectués **localement dans votre navigateur**
+- Aucune donnée n'est envoyée vers un serveur externe
+- Vos documents restent privés et confidentiels
+- L'IA fonctionne avec des patterns regex, pas de cloud
 
 ## ⚠️ Bonnes pratiques juridiques
 

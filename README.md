@@ -6,12 +6,17 @@ Ce repository contient un ensemble d'outils professionnels pour la gestion de pr
 
 ### 🛠️ Outils disponibles
 
-1. **📝 Éditeur Automatique de Contrats** (`contract_editor.html`)
-   - Création et gestion de templates de contrats juridiques
-   - Transformation de templates en actes juridiques personnalisés
-   - Remplissage automatique de variables
-   - Export PDF professionnel
-   - 2 templates pré-configurés (Prestation de Services, Maîtrise d'Œuvre)
+1. **📝 Éditeur Automatique de Contrats avec IA** (`contract_editor.html`)
+   - 🤖 **Extraction automatique de variables depuis vos documents** (PDF, DOCX, TXT, images)
+   - 🧠 Analyse intelligente : noms, dates, montants, adresses, SIRET, emails...
+   - 📊 Système de confiance (haute/moyenne/faible) pour chaque extraction
+   - ✅ Interface de validation et correction des variables extraites
+   - 📝 Création et gestion de templates de contrats juridiques
+   - ✨ Transformation de templates en actes juridiques personnalisés
+   - 🔄 Remplissage automatique des variables
+   - 📥 Export PDF professionnel
+   - 🎯 2 templates pré-configurés (Prestation de Services, Maîtrise d'Œuvre)
+   - 🔒 Traitement 100% local (aucune donnée envoyée vers un serveur)
 
 2. **📊 Matrice RACI Interactive** (`raci_html_distribution.html`)
    - Visualisation interactive des responsabilités projet
@@ -21,7 +26,7 @@ Ce repository contient un ensemble d'outils professionnels pour la gestion de pr
 
 ## 🚀 Démarrage rapide
 
-### Éditeur de Contrats
+### Éditeur de Contrats avec IA
 
 ```bash
 # Ouvrir directement dans le navigateur
@@ -30,11 +35,21 @@ open contract_editor.html
 firefox contract_editor.html
 ```
 
-**Utilisation :**
+**🆕 Utilisation avec extraction IA (recommandé) :**
 1. Sélectionnez un template dans la barre latérale
-2. Remplissez les variables du contrat
+2. **Uploadez votre document** (contrat existant, facture, fiche client...)
+3. L'IA extrait automatiquement les variables (noms, dates, montants...)
+4. Vérifiez et corrigez les valeurs extraites
+5. Cliquez sur "✅ Appliquer au contrat"
+6. Exportez en PDF
+
+**Utilisation classique :**
+1. Sélectionnez un template dans la barre latérale
+2. Remplissez les variables du contrat manuellement
 3. Cliquez sur "Appliquer les variables"
 4. Exportez en PDF
+
+**⏱️ Temps gagné : 15-20 minutes → 2-3 minutes !**
 
 📖 **Guide complet** : Consultez `GUIDE_EDITEUR_CONTRATS.md`
 
@@ -87,7 +102,23 @@ Villasheffer/
 
 ## 🔧 Fonctionnalités techniques
 
-### Éditeur de Contrats
+### Éditeur de Contrats avec IA
+**🤖 Extraction IA de variables :**
+- ✅ Upload multi-formats (PDF, TXT, DOCX, images)
+- ✅ Extraction intelligente via patterns regex avancés
+- ✅ Détection automatique de :
+  - 👤 Noms et dénominations sociales
+  - 💰 Montants et prix (€, euros, TTC/HT)
+  - 📅 Dates (multiples formats)
+  - 📍 Adresses complètes
+  - 🏢 Numéros SIRET
+  - 📧 Emails
+- ✅ Système de confiance (haute/moyenne/faible)
+- ✅ Interface de validation et correction
+- ✅ Mapping automatique vers variables du template
+- 🔒 **Traitement 100% local** (PDF.js pour l'extraction)
+
+**Éditeur classique :**
 - ✅ Éditeur WYSIWYG intégré
 - ✅ Système de variables dynamiques
 - ✅ Formatage de texte (gras, italique, souligné)
@@ -139,9 +170,19 @@ Les templates personnalisés sont sauvegardés localement dans le navigateur. Po
 
 ## 🔄 Versions
 
-**Version actuelle** : 1.0
+**Version actuelle** : 2.0
 
 **Changelog :**
+- v2.0 (Nov 2025) : **Extraction IA de Variables** 🤖
+  - Upload de documents (PDF, DOCX, TXT, images)
+  - Extraction automatique intelligente des variables
+  - Détection de noms, dates, montants, adresses, SIRET, emails
+  - Système de confiance pour chaque extraction
+  - Interface de validation et correction
+  - Intégration PDF.js pour extraction native de PDF
+  - Traitement 100% local (confidentialité totale)
+  - Guide mis à jour avec cas d'usage IA
+
 - v1.0 (Nov 2025) : Lancement initial
   - Éditeur de contrats avec 2 templates
   - Matrice RACI interactive

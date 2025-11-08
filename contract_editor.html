@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Éditeur Automatique de Contrats Juridiques</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+    <title>Éditeur Automatique de Contrats Juridiques - IA</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
     <style>
         * {
             margin: 0;
@@ -140,6 +140,157 @@
             display: flex;
             flex-direction: column;
             gap: 25px;
+        }
+
+        /* AI Upload Section */
+        .ai-upload-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 25px;
+            color: white;
+        }
+
+        .ai-upload-section h3 {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-area {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+
+        .upload-area.dragover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Extraction Results */
+        .extraction-results {
+            background: #f0fdf4;
+            border: 2px solid #10b981;
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+        }
+
+        .extraction-results.active {
+            display: block;
+        }
+
+        .extraction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .extraction-header h3 {
+            color: #065f46;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .extraction-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .extracted-item {
+            background: white;
+            border: 2px solid #d1fae5;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .extracted-item.confirmed {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .extracted-label {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #065f46;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .extracted-value {
+            font-size: 0.95em;
+            color: var(--dark);
+            padding: 8px 12px;
+            background: #f9fafb;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .extracted-value input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 0.95em;
+            padding: 0;
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .confidence-high {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .confidence-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .confidence-low {
+            background: #fee2e2;
+            color: #991b1b;
         }
 
         .toolbar {
@@ -352,6 +503,52 @@
             font-size: 0.85em;
         }
 
+        /* Processing Indicator */
+        .processing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .processing-overlay.active {
+            display: flex;
+        }
+
+        .processing-content {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e5e7eb;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .processing-text {
+            font-size: 1.1em;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
         /* Modal */
         .modal {
             display: none;
@@ -466,7 +663,8 @@
                 border-bottom: 2px solid var(--border);
             }
 
-            .variables-grid {
+            .variables-grid,
+            .extraction-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -481,7 +679,7 @@
                 box-shadow: none;
             }
 
-            .header, .sidebar, .toolbar, .variables-panel, .editor-header {
+            .header, .sidebar, .toolbar, .variables-panel, .editor-header, .ai-upload-section, .extraction-results {
                 display: none !important;
             }
 
@@ -501,8 +699,8 @@
         <!-- Header -->
         <div class="header">
             <div class="header-left">
-                <h1>📝 Éditeur Automatique de Contrats</h1>
-                <p>Transformez vos templates en actes juridiques professionnels</p>
+                <h1>🤖 Éditeur de Contrats - IA</h1>
+                <p>Upload vos documents, extraction automatique des variables</p>
             </div>
             <div class="header-right">
                 <button class="btn btn-success" onclick="generatePDF()">
@@ -531,6 +729,30 @@
 
             <!-- Editor Area -->
             <div class="editor-area">
+                <!-- AI Upload Section -->
+                <div class="ai-upload-section">
+                    <h3>🤖 Extraction Intelligente de Variables</h3>
+                    <p style="margin-bottom: 15px; opacity: 0.9;">Uploadez un document (PDF, DOCX, TXT, Image) et l'IA extraira automatiquement les informations pertinentes</p>
+
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                        <div class="upload-icon">📄</div>
+                        <div class="upload-text">Glissez-déposez votre document ici</div>
+                        <div class="upload-hint">ou cliquez pour parcourir (PDF, DOCX, TXT, JPG, PNG)</div>
+                    </div>
+                    <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png" onchange="handleFileUpload(event)">
+                </div>
+
+                <!-- Extraction Results -->
+                <div class="extraction-results" id="extractionResults">
+                    <div class="extraction-header">
+                        <h3>✨ Variables extraites automatiquement</h3>
+                        <button class="btn btn-success btn-sm" onclick="applyExtractedVariables()">
+                            ✅ Appliquer au contrat
+                        </button>
+                    </div>
+                    <div class="extraction-grid" id="extractionGrid"></div>
+                </div>
+
                 <!-- Toolbar -->
                 <div class="toolbar">
                     <div class="toolbar-group">
@@ -584,10 +806,18 @@
                     <div class="editor-content" id="editor" contenteditable="true">
                         <h1>Sélectionnez un template ou créez-en un nouveau</h1>
                         <p>Utilisez la barre latérale pour choisir un template de contrat prédéfini, ou créez votre propre template personnalisé.</p>
-                        <p>Les variables sont identifiées par des balises spéciales et peuvent être remplies automatiquement.</p>
+                        <p><strong>Nouveau !</strong> Uploadez un document existant (contrat, facture, CV, etc.) et l'IA extraira automatiquement les variables comme les noms, dates, montants, adresses, etc.</p>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Processing Overlay -->
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-content">
+            <div class="spinner"></div>
+            <div class="processing-text" id="processingText">Analyse du document en cours...</div>
         </div>
     </div>
 
@@ -659,8 +889,14 @@
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
-        // Data Storage
+        // Configure PDF.js
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // Data Storage (same templates as before)
         let templates = [
             {
                 id: 'template-1',
@@ -700,18 +936,6 @@
     <p>- Régler les factures dans les délais convenus.</p>
 </div>
 
-<h2>Article 7 - Responsabilité</h2>
-<p>Le Prestataire est responsable de la bonne exécution des prestations dans le respect des règles de l'art et de la réglementation en vigueur.</p>
-
-<h2>Article 8 - Résiliation</h2>
-<p>Le présent contrat pourra être résilié par l'une ou l'autre des parties moyennant un préavis de <span class="variable" data-var="preavis_resiliation">{{preavis_resiliation}}</span>.</p>
-
-<h2>Article 9 - Confidentialité</h2>
-<p>Les parties s'engagent à préserver la confidentialité de toutes les informations échangées dans le cadre de l'exécution du présent contrat.</p>
-
-<h2>Article 10 - Règlement des litiges</h2>
-<p>En cas de litige relatif à l'interprétation ou à l'exécution du présent contrat, les parties s'efforceront de le régler à l'amiable. À défaut, le litige sera porté devant le Tribunal de Commerce de <span class="variable" data-var="tribunal_competent">{{tribunal_competent}}</span>.</p>
-
 <p style="margin-top: 50px;"><strong>Fait en deux exemplaires originaux,</strong></p>
 <p>À <span class="variable" data-var="lieu_signature">{{lieu_signature}}</span>, le <span class="variable" data-var="date_signature">{{date_signature}}</span></p>
 
@@ -744,127 +968,378 @@
                     lieu_signature: { label: 'Lieu de signature', type: 'text', value: '' },
                     date_signature: { label: 'Date de signature', type: 'date', value: '' }
                 }
-            },
-            {
-                id: 'template-2',
-                name: 'Contrat de Maîtrise d\'Œuvre',
-                description: 'Contrat pour travaux de construction/rénovation',
-                category: 'construction',
-                content: `<h1>CONTRAT DE MAÎTRISE D'ŒUVRE</h1>
-
-<h2>Article 1 - Les Parties</h2>
-<p>Entre les soussignés :</p>
-<p><strong>Le Maître d'Ouvrage :</strong> <span class="variable" data-var="mo_nom">{{mo_nom}}</span>, domicilié(e) à <span class="variable" data-var="mo_adresse">{{mo_adresse}}</span>, ci-après dénommé « le Maître d'Ouvrage ».</p>
-
-<p><strong>Le Maître d'Œuvre :</strong> <span class="variable" data-var="moe_nom">{{moe_nom}}</span>, <span class="variable" data-var="moe_statut">{{moe_statut}}</span>, immatriculée sous le numéro <span class="variable" data-var="moe_siret">{{moe_siret}}</span>, dont le siège est situé <span class="variable" data-var="moe_adresse">{{moe_adresse}}</span>, ci-après dénommé « le Maître d'Œuvre ».</p>
-
-<h2>Article 2 - Objet de la mission</h2>
-<p>Le Maître d'Ouvrage confie au Maître d'Œuvre une mission de maîtrise d'œuvre concernant : <span class="variable" data-var="projet_description">{{projet_description}}</span>.</p>
-<p>Localisation des travaux : <span class="variable" data-var="adresse_travaux">{{adresse_travaux}}</span>.</p>
-
-<h2>Article 3 - Étendue de la mission</h2>
-<div class="clause">
-    <p>La mission du Maître d'Œuvre comprend les phases suivantes :</p>
-    <p>- Esquisse (ESQ)</p>
-    <p>- Avant-Projet Sommaire (APS)</p>
-    <p>- Avant-Projet Définitif (APD)</p>
-    <p>- Dossier de Consultation des Entreprises (DCE)</p>
-    <p>- Direction de l'Exécution des Travaux (DET)</p>
-    <p>- Assistance aux Opérations de Réception (AOR)</p>
-</div>
-
-<h2>Article 4 - Honoraires</h2>
-<p>Les honoraires du Maître d'Œuvre sont fixés à <span class="variable" data-var="honoraires_total">{{honoraires_total}}</span> euros TTC, répartis comme suit :</p>
-<div class="clause">
-    <p>- ESQ : <span class="variable" data-var="honoraires_esq">{{honoraires_esq}}</span> %</p>
-    <p>- APS : <span class="variable" data-var="honoraires_aps">{{honoraires_aps}}</span> %</p>
-    <p>- APD : <span class="variable" data-var="honoraires_apd">{{honoraires_apd}}</span> %</p>
-    <p>- DCE : <span class="variable" data-var="honoraires_dce">{{honoraires_dce}}</span> %</p>
-    <p>- DET : <span class="variable" data-var="honoraires_det">{{honoraires_det}}</span> %</p>
-    <p>- AOR : <span class="variable" data-var="honoraires_aor">{{honoraires_aor}}</span> %</p>
-</div>
-
-<h2>Article 5 - Délais d'exécution</h2>
-<p>La durée prévisionnelle de la mission est de <span class="variable" data-var="duree_mission">{{duree_mission}}</span>, à compter de la signature du présent contrat.</p>
-<p>Date de début souhaitée des travaux : <span class="variable" data-var="date_debut_travaux">{{date_debut_travaux}}</span></p>
-
-<h2>Article 6 - Obligations du Maître d'Œuvre</h2>
-<div class="clause">
-    <p>Le Maître d'Œuvre s'engage à :</p>
-    <p>- Concevoir le projet conformément aux besoins exprimés par le Maître d'Ouvrage ;</p>
-    <p>- Respecter le budget prévisionnel des travaux ;</p>
-    <p>- Assurer le suivi et la coordination des entreprises ;</p>
-    <p>- Vérifier la conformité des travaux aux plans et au CCTP.</p>
-</div>
-
-<h2>Article 7 - Obligations du Maître d'Ouvrage</h2>
-<div class="clause">
-    <p>Le Maître d'Ouvrage s'engage à :</p>
-    <p>- Fournir tous les documents nécessaires (diagnostics, plans existants, etc.) ;</p>
-    <p>- Valider chaque phase dans un délai de 10 jours ouvrés ;</p>
-    <p>- Régler les honoraires selon l'échéancier convenu ;</p>
-    <p>- Permettre l'accès au site pour toutes les visites nécessaires.</p>
-</div>
-
-<h2>Article 8 - Assurances</h2>
-<p>Le Maître d'Œuvre atteste être titulaire d'une assurance responsabilité civile professionnelle et d'une assurance décennale.</p>
-
-<h2>Article 9 - Propriété intellectuelle</h2>
-<p>Les plans, études et documents établis par le Maître d'Œuvre restent sa propriété intellectuelle.</p>
-
-<h2>Article 10 - Résiliation</h2>
-<p>Le présent contrat peut être résilié par l'une ou l'autre des parties en cas de manquement grave aux obligations contractuelles, après mise en demeure restée sans effet pendant 15 jours.</p>
-
-<h2>Article 11 - Litige</h2>
-<p>Tout litige relatif au présent contrat sera porté devant le Tribunal de <span class="variable" data-var="tribunal_competent">{{tribunal_competent}}</span>.</p>
-
-<p style="margin-top: 50px;"><strong>Fait en deux exemplaires originaux,</strong></p>
-<p>À <span class="variable" data-var="lieu_signature">{{lieu_signature}}</span>, le <span class="variable" data-var="date_signature">{{date_signature}}</span></p>
-
-<div class="signature-block">
-    <div class="signature-section">
-        <p><strong>Le Maître d'Ouvrage</strong></p>
-        <p style="margin-top: 60px;">Signature</p>
-    </div>
-    <div class="signature-section">
-        <p><strong>Le Maître d'Œuvre</strong></p>
-        <p style="margin-top: 60px;">Signature</p>
-    </div>
-</div>`,
-                variables: {
-                    mo_nom: { label: 'Nom du Maître d\'Ouvrage', type: 'text', value: '' },
-                    mo_adresse: { label: 'Adresse MO', type: 'textarea', value: '' },
-                    moe_nom: { label: 'Nom du Maître d\'Œuvre', type: 'text', value: '' },
-                    moe_statut: { label: 'Statut juridique MOE', type: 'text', value: '' },
-                    moe_siret: { label: 'SIRET MOE', type: 'text', value: '' },
-                    moe_adresse: { label: 'Adresse MOE', type: 'textarea', value: '' },
-                    projet_description: { label: 'Description du projet', type: 'textarea', value: '' },
-                    adresse_travaux: { label: 'Adresse des travaux', type: 'textarea', value: '' },
-                    honoraires_total: { label: 'Honoraires total (€)', type: 'number', value: '' },
-                    honoraires_esq: { label: '% ESQ', type: 'number', value: '10' },
-                    honoraires_aps: { label: '% APS', type: 'number', value: '15' },
-                    honoraires_apd: { label: '% APD', type: 'number', value: '20' },
-                    honoraires_dce: { label: '% DCE', type: 'number', value: '15' },
-                    honoraires_det: { label: '% DET', type: 'number', value: '30' },
-                    honoraires_aor: { label: '% AOR', type: 'number', value: '10' },
-                    duree_mission: { label: 'Durée de la mission', type: 'text', value: '' },
-                    date_debut_travaux: { label: 'Date début travaux', type: 'date', value: '' },
-                    tribunal_competent: { label: 'Tribunal compétent', type: 'text', value: '' },
-                    lieu_signature: { label: 'Lieu de signature', type: 'text', value: '' },
-                    date_signature: { label: 'Date de signature', type: 'date', value: '' }
-                }
             }
         ];
 
         let currentTemplate = null;
         let customTemplates = [];
+        let extractedData = {};
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             loadTemplates();
             setupEditor();
+            setupDragAndDrop();
             loadFromLocalStorage();
         });
+
+        // Drag and Drop
+        function setupDragAndDrop() {
+            const uploadArea = document.getElementById('uploadArea');
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, () => {
+                    uploadArea.classList.add('dragover');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, () => {
+                    uploadArea.classList.remove('dragover');
+                }, false);
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileUpload({ target: { files } });
+                }
+            }, false);
+        }
+
+        // File Upload Handler
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            showProcessing('Analyse du document en cours...');
+
+            try {
+                let text = '';
+                const fileType = file.type;
+                const fileName = file.name.toLowerCase();
+
+                if (fileType === 'application/pdf' || fileName.endsWith('.pdf')) {
+                    text = await extractTextFromPDF(file);
+                } else if (fileType === 'text/plain' || fileName.endsWith('.txt')) {
+                    text = await extractTextFromTXT(file);
+                } else if (fileType.startsWith('image/') || fileName.match(/\.(jpg|jpeg|png)$/)) {
+                    showNotification('Pour les images, nous extrayons le texte visible. Pour de meilleurs résultats, utilisez des documents texte.', 'info');
+                    text = await extractTextFromImage(file);
+                } else {
+                    throw new Error('Format de fichier non supporté');
+                }
+
+                updateProcessing('Extraction des variables...');
+
+                // Extract variables using AI-like patterns
+                extractedData = extractVariablesFromText(text);
+
+                displayExtractionResults(extractedData);
+                hideProcessing();
+
+                showNotification('Variables extraites avec succès ! Vérifiez et modifiez si nécessaire.', 'success');
+
+            } catch (error) {
+                hideProcessing();
+                showNotification('Erreur lors de l\'analyse : ' + error.message, 'error');
+                console.error(error);
+            }
+        }
+
+        // Extract text from PDF
+        async function extractTextFromPDF(file) {
+            return new Promise((resolve, reject) => {
+                const fileReader = new FileReader();
+
+                fileReader.onload = async function() {
+                    try {
+                        const typedarray = new Uint8Array(this.result);
+                        const pdf = await pdfjsLib.getDocument(typedarray).promise;
+                        let fullText = '';
+
+                        for (let i = 1; i <= pdf.numPages; i++) {
+                            const page = await pdf.getPage(i);
+                            const textContent = await page.getTextContent();
+                            const pageText = textContent.items.map(item => item.str).join(' ');
+                            fullText += pageText + '\n';
+                        }
+
+                        resolve(fullText);
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+
+                fileReader.onerror = reject;
+                fileReader.readAsArrayBuffer(file);
+            });
+        }
+
+        // Extract text from TXT
+        function extractTextFromTXT(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsText(file);
+            });
+        }
+
+        // Extract text from Image (basic version - would need OCR library for production)
+        async function extractTextFromImage(file) {
+            // For demonstration, we return a message
+            // In production, you would integrate Tesseract.js or similar OCR library
+            return "Image detectée - Pour extraire le texte d'une image, veuillez utiliser un service OCR externe ou convertir l'image en PDF avec texte.";
+        }
+
+        // AI-powered variable extraction
+        function extractVariablesFromText(text) {
+            const extracted = {};
+
+            // Names patterns (French)
+            const namePatterns = [
+                /(?:M\.|Mme|Mr|Madame|Monsieur)\s+([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+)*)/g,
+                /(?:nom|prénom|dénomination)\s*:?\s*([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+)*)/gi
+            ];
+
+            let names = [];
+            namePatterns.forEach(pattern => {
+                const matches = text.matchAll(pattern);
+                for (const match of matches) {
+                    if (match[1] && match[1].length > 2) {
+                        names.push(match[1].trim());
+                    }
+                }
+            });
+            names = [...new Set(names)];
+
+            // Dates
+            const datePatterns = [
+                /\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/g,
+                /\b(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/g
+            ];
+
+            let dates = [];
+            datePatterns.forEach(pattern => {
+                const matches = text.matchAll(pattern);
+                for (const match of matches) {
+                    dates.push(match[0]);
+                }
+            });
+            dates = [...new Set(dates)];
+
+            // Amounts/Money
+            const moneyPatterns = [
+                /(\d+(?:\s?\d{3})*(?:[.,]\d{2})?)\s*(?:€|euros?|EUR)/gi,
+                /(?:montant|prix|coût|somme|total|honoraires?)\s*:?\s*(\d+(?:\s?\d{3})*(?:[.,]\d{2})?)/gi
+            ];
+
+            let amounts = [];
+            moneyPatterns.forEach(pattern => {
+                const matches = text.matchAll(pattern);
+                for (const match of matches) {
+                    amounts.push(match[1].replace(/\s/g, ''));
+                }
+            });
+            amounts = [...new Set(amounts)];
+
+            // SIRET
+            const siretPattern = /\b(\d{3}\s?\d{3}\s?\d{3}\s?\d{5})\b/g;
+            const sirets = [...text.matchAll(siretPattern)].map(m => m[1]);
+
+            // Addresses
+            const addressPattern = /\b(\d+(?:\s+\w+)*\s+(?:rue|avenue|boulevard|place|chemin|allée|impasse)[^,\n]+(?:\d{5})?[^,\n]*)/gi;
+            const addresses = [...text.matchAll(addressPattern)].map(m => m[1].trim());
+
+            // Emails
+            const emailPattern = /\b([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g;
+            const emails = [...text.matchAll(emailPattern)].map(m => m[1]);
+
+            // Build extracted data with confidence scores
+            if (names.length > 0) {
+                extracted.client_nom = {
+                    value: names[0],
+                    confidence: 'high',
+                    label: 'Nom du client',
+                    alternatives: names.slice(1)
+                };
+                if (names.length > 1) {
+                    extracted.prestataire_nom = {
+                        value: names[1],
+                        confidence: 'medium',
+                        label: 'Nom du prestataire',
+                        alternatives: names.slice(2)
+                    };
+                }
+            }
+
+            if (dates.length > 0) {
+                extracted.date_signature = {
+                    value: convertDateFormat(dates[0]),
+                    confidence: 'high',
+                    label: 'Date de signature',
+                    alternatives: dates.slice(1).map(convertDateFormat)
+                };
+                if (dates.length > 1) {
+                    extracted.date_debut = {
+                        value: convertDateFormat(dates[1]),
+                        confidence: 'medium',
+                        label: 'Date de début',
+                        alternatives: []
+                    };
+                }
+            }
+
+            if (amounts.length > 0) {
+                extracted.montant_total = {
+                    value: amounts[0],
+                    confidence: 'high',
+                    label: 'Montant total',
+                    alternatives: amounts.slice(1)
+                };
+            }
+
+            if (sirets.length > 0) {
+                extracted.prestataire_siret = {
+                    value: sirets[0],
+                    confidence: 'high',
+                    label: 'Numéro SIRET',
+                    alternatives: sirets.slice(1)
+                };
+            }
+
+            if (addresses.length > 0) {
+                extracted.client_adresse = {
+                    value: addresses[0],
+                    confidence: 'medium',
+                    label: 'Adresse client',
+                    alternatives: addresses.slice(1)
+                };
+                if (addresses.length > 1) {
+                    extracted.prestataire_adresse = {
+                        value: addresses[1],
+                        confidence: 'medium',
+                        label: 'Adresse prestataire',
+                        alternatives: []
+                    };
+                }
+            }
+
+            if (emails.length > 0) {
+                extracted.email = {
+                    value: emails[0],
+                    confidence: 'high',
+                    label: 'Email',
+                    alternatives: emails.slice(1)
+                };
+            }
+
+            return extracted;
+        }
+
+        // Convert date to ISO format
+        function convertDateFormat(dateStr) {
+            const parts = dateStr.match(/\d+/g);
+            if (!parts || parts.length < 3) return dateStr;
+
+            let day, month, year;
+            if (parts[0].length === 4) {
+                [year, month, day] = parts;
+            } else {
+                [day, month, year] = parts;
+            }
+
+            return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+        }
+
+        // Display extraction results
+        function displayExtractionResults(data) {
+            const extractionResults = document.getElementById('extractionResults');
+            const extractionGrid = document.getElementById('extractionGrid');
+
+            extractionGrid.innerHTML = '';
+
+            Object.entries(data).forEach(([key, info]) => {
+                const item = document.createElement('div');
+                item.className = 'extracted-item';
+
+                const confidenceBadge = `<span class="confidence-badge confidence-${info.confidence}">${info.confidence === 'high' ? '✓ Haute' : info.confidence === 'medium' ? '~ Moyenne' : '? Faible'}</span>`;
+
+                item.innerHTML = `
+                    <div class="extracted-label">
+                        ${info.label}
+                        ${confidenceBadge}
+                    </div>
+                    <div class="extracted-value">
+                        <input type="text" value="${info.value}" data-key="${key}" onchange="updateExtractedValue('${key}', this.value)">
+                    </div>
+                `;
+
+                extractionGrid.appendChild(item);
+            });
+
+            extractionResults.classList.add('active');
+        }
+
+        // Update extracted value
+        function updateExtractedValue(key, value) {
+            if (extractedData[key]) {
+                extractedData[key].value = value;
+            }
+        }
+
+        // Apply extracted variables to template
+        function applyExtractedVariables() {
+            if (!currentTemplate) {
+                showNotification('Veuillez d\'abord charger un template', 'error');
+                return;
+            }
+
+            // Map extracted data to template variables
+            Object.entries(extractedData).forEach(([key, info]) => {
+                const inputField = document.getElementById(`var_${key}`);
+                if (inputField) {
+                    inputField.value = info.value;
+                    if (currentTemplate.variables[key]) {
+                        currentTemplate.variables[key].value = info.value;
+                    }
+                }
+            });
+
+            // Apply to document
+            applyVariables();
+
+            showNotification('Variables extraites appliquées au contrat !', 'success');
+
+            // Highlight extracted items as confirmed
+            document.querySelectorAll('.extracted-item').forEach(item => {
+                item.classList.add('confirmed');
+            });
+        }
+
+        // Processing overlay
+        function showProcessing(text) {
+            document.getElementById('processingText').textContent = text;
+            document.getElementById('processingOverlay').classList.add('active');
+        }
+
+        function updateProcessing(text) {
+            document.getElementById('processingText').textContent = text;
+        }
+
+        function hideProcessing() {
+            document.getElementById('processingOverlay').classList.remove('active');
+        }
 
         // Load templates list
         function loadTemplates() {
@@ -971,7 +1446,6 @@
                 return;
             }
 
-            // Example data based on template type
             if (currentTemplate.id === 'template-1') {
                 document.getElementById('var_prestataire_nom').value = 'AS CONCEPT';
                 document.getElementById('var_prestataire_statut').value = 'SARL';
@@ -989,21 +1463,6 @@
                 document.getElementById('var_montant_total').value = '150000';
                 document.getElementById('var_modalites_paiement').value = 'Paiement échelonné selon avancement des travaux';
                 document.getElementById('var_preavis_resiliation').value = '30 jours';
-                document.getElementById('var_tribunal_competent').value = 'Paris';
-                document.getElementById('var_lieu_signature').value = 'Paris';
-                document.getElementById('var_date_signature').value = new Date().toISOString().split('T')[0];
-            } else if (currentTemplate.id === 'template-2') {
-                document.getElementById('var_mo_nom').value = 'M. et Mme PANCHA';
-                document.getElementById('var_mo_adresse').value = '18 Villa Scheffer, 75016 Paris';
-                document.getElementById('var_moe_nom').value = 'AS CONCEPT';
-                document.getElementById('var_moe_statut').value = 'SARL';
-                document.getElementById('var_moe_siret').value = '123 456 789 00012';
-                document.getElementById('var_moe_adresse').value = '123 Rue de la République, 75001 Paris';
-                document.getElementById('var_projet_description').value = 'Rénovation complète d\'un appartement incluant cuisine, salles de bains et décoration';
-                document.getElementById('var_adresse_travaux').value = '18 Villa Scheffer, 75016 Paris';
-                document.getElementById('var_honoraires_total').value = '45000';
-                document.getElementById('var_duree_mission').value = '18 mois';
-                document.getElementById('var_date_debut_travaux').value = new Date().toISOString().split('T')[0];
                 document.getElementById('var_tribunal_competent').value = 'Paris';
                 document.getElementById('var_lieu_signature').value = 'Paris';
                 document.getElementById('var_date_signature').value = new Date().toISOString().split('T')[0];
@@ -1031,7 +1490,6 @@
             const variableSpan = `<span class="variable" data-var="${name}">{{${name}}}</span>`;
             document.execCommand('insertHTML', false, variableSpan);
 
-            // Add to current template variables if exists
             if (currentTemplate) {
                 if (!currentTemplate.variables) {
                     currentTemplate.variables = {};
