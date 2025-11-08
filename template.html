@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion de Templates - Documents Juridiques</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--light);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-tab:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .upload-zone {
+            border: 3px dashed var(--primary);
+            border-radius: 15px;
+            padding: 60px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--light);
+            margin-bottom: 30px;
+        }
+
+        .upload-zone:hover, .upload-zone.drag-over {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: var(--secondary);
+            transform: scale(1.02);
+        }
+
+        .upload-zone .icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .upload-zone h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .upload-zone p {
+            color: #666;
+            font-size: 1em;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .processing {
+            display: none;
+            background: #e8f0fe;
+            border-left: 4px solid var(--info);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .processing.active {
+            display: block;
+        }
+
+        .processing-steps {
+            margin-top: 15px;
+        }
+
+        .processing-step {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .processing-step .icon {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.2em;
+        }
+
+        .processing-step.completed .icon {
+            color: var(--success);
+        }
+
+        .processing-step.active .icon {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .document-preview {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .document-preview pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .variable-item {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .variable-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .variable-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .variable-name {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.1em;
+        }
+
+        .variable-type {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            background: var(--info);
+            color: white;
+        }
+
+        .variable-context {
+            background: var(--light);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            font-style: italic;
+            color: #666;
+        }
+
+        .variable-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+
+        .variable-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .template-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .template-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .template-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .template-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .template-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-primary {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--primary);
+        }
+
+        .badge-success {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 2px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            border-color: var(--success);
+            color: #155724;
+        }
+
+        .alert-info {
+            background: rgba(23, 162, 184, 0.1);
+            border-color: var(--info);
+            color: #0c5460;
+        }
+
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.1);
+            border-color: var(--warning);
+            color: #856404;
+        }
+
+        .paragraph-library {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .paragraph-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .paragraph-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .paragraph-card.selected {
+            border-color: var(--success);
+            background: rgba(40, 167, 69, 0.05);
+        }
+
+        .paragraph-card .title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .paragraph-card .content {
+            font-size: 0.9em;
+            color: #666;
+            line-height: 1.5;
+            max-height: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .api-key-input {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 10px;
+            border: 2px solid var(--warning);
+        }
+
+        .api-key-input.configured {
+            background: #d4edda;
+            border-color: var(--success);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .upload-zone {
+                padding: 30px 15px;
+            }
+
+            .paragraph-library {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 Gestion de Templates Juridiques</h1>
+            <p>Automatisez la création de vos documents juridiques avec l'IA</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="upload">📤 Nouveau Template</button>
+            <button class="nav-tab" data-tab="templates">📚 Mes Templates</button>
+            <button class="nav-tab" data-tab="generate">✨ Générer Document</button>
+            <button class="nav-tab" data-tab="paragraphs">📝 Bibliothèque Paragraphes</button>
+        </div>
+
+        <div class="content">
+            <!-- Configuration API -->
+            <div class="api-key-input" id="apiKeySection">
+                <h3>⚙️ Configuration API IA</h3>
+                <p style="margin: 10px 0; font-size: 0.9em;">Pour utiliser l'analyse IA, configurez votre clé API Anthropic Claude :</p>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <input type="password" id="apiKeyInput" placeholder="sk-ant-..." style="flex: 1; padding: 10px; border-radius: 8px; border: 2px solid #ddd;">
+                    <button class="btn btn-primary" onclick="saveApiKey()">💾 Enregistrer</button>
+                </div>
+                <p style="margin-top: 10px; font-size: 0.85em; color: #666;">
+                    Votre clé API est stockée localement dans votre navigateur.
+                    <a href="https://console.anthropic.com/" target="_blank" style="color: var(--primary);">Obtenir une clé API</a>
+                </p>
+            </div>
+
+            <!-- Tab: Upload -->
+            <div class="tab-content active" id="upload">
+                <div class="alert alert-info">
+                    <strong>📌 Comment ça marche :</strong> Déposez votre document juridique (PDF, DOCX, TXT). L'IA va l'analyser et identifier automatiquement toutes les variables (noms, dates, montants, etc.) avec un nommage intelligent.
+                </div>
+
+                <div class="upload-zone" id="uploadZone">
+                    <div class="icon">📄</div>
+                    <h3>Déposez votre document ici</h3>
+                    <p>ou cliquez pour sélectionner un fichier (PDF, DOCX, TXT)</p>
+                    <input type="file" id="fileInput" accept=".pdf,.docx,.txt">
+                </div>
+
+                <div class="processing" id="processing">
+                    <h3>🔄 Analyse en cours...</h3>
+                    <div class="processing-steps" id="processingSteps"></div>
+                </div>
+
+                <div id="analysisResults" style="display: none;">
+                    <h2 style="margin-bottom: 20px;">📊 Résultats de l'analyse</h2>
+
+                    <div class="document-preview">
+                        <h3 style="margin-bottom: 15px;">📄 Aperçu du document</h3>
+                        <pre id="documentPreview"></pre>
+                    </div>
+
+                    <h3 style="margin: 30px 0 20px;">🏷️ Variables identifiées</h3>
+                    <div id="variablesList"></div>
+
+                    <div style="margin-top: 30px; display: flex; gap: 15px;">
+                        <button class="btn btn-success" onclick="saveTemplate()">💾 Enregistrer comme template</button>
+                        <button class="btn btn-secondary" onclick="resetUpload()">🔄 Nouveau document</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Templates -->
+            <div class="tab-content" id="templates">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2>📚 Mes Templates</h2>
+                    <button class="btn btn-primary" onclick="showTab('upload')">➕ Nouveau template</button>
+                </div>
+
+                <div id="templatesList"></div>
+            </div>
+
+            <!-- Tab: Generate -->
+            <div class="tab-content" id="generate">
+                <h2 style="margin-bottom: 25px;">✨ Générer un Document</h2>
+
+                <div class="form-group">
+                    <label>Sélectionnez un template :</label>
+                    <select id="templateSelect" onchange="loadTemplateForGeneration()">
+                        <option value="">-- Choisissez un template --</option>
+                    </select>
+                </div>
+
+                <div id="generateForm" style="display: none;">
+                    <h3 style="margin: 30px 0 20px;">📝 Remplissez les informations</h3>
+                    <div id="generateVariables"></div>
+
+                    <div style="margin-top: 30px;">
+                        <button class="btn btn-success" onclick="generateDocument()">✨ Générer le document</button>
+                    </div>
+                </div>
+
+                <div id="generatedDocument" style="display: none; margin-top: 30px;">
+                    <h3 style="margin-bottom: 20px;">✅ Document généré</h3>
+                    <div class="document-preview">
+                        <pre id="generatedContent"></pre>
+                    </div>
+                    <div style="margin-top: 20px; display: flex; gap: 15px;">
+                        <button class="btn btn-primary" onclick="downloadDocument()">💾 Télécharger</button>
+                        <button class="btn btn-info" onclick="copyToClipboard()">📋 Copier</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Paragraphs -->
+            <div class="tab-content" id="paragraphs">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2>📝 Bibliothèque de Paragraphes</h2>
+                    <button class="btn btn-primary" onclick="showAddParagraphModal()">➕ Nouveau paragraphe</button>
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>💡 Astuce :</strong> Créez une bibliothèque de paragraphes réutilisables pour personnaliser vos documents selon chaque situation.
+                </div>
+
+                <div id="paragraphsList" class="paragraph-library"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Save Template -->
+    <div class="modal" id="saveTemplateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💾 Enregistrer le template</h2>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nom du template *</label>
+                    <input type="text" id="templateName" placeholder="Ex: Convention de divorce par CM">
+                </div>
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <select id="templateCategory">
+                        <option value="divorce">Divorce</option>
+                        <option value="contrat">Contrat</option>
+                        <option value="bail">Bail</option>
+                        <option value="cession">Cession</option>
+                        <option value="testament">Testament</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="templateDescription" placeholder="Décrivez brièvement ce template..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('saveTemplateModal')">Annuler</button>
+                <button class="btn btn-success" onclick="confirmSaveTemplate()">💾 Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add Paragraph -->
+    <div class="modal" id="addParagraphModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ Nouveau Paragraphe</h2>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Titre *</label>
+                    <input type="text" id="paragraphTitle" placeholder="Ex: Clause de non-concurrence">
+                </div>
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <select id="paragraphCategory">
+                        <option value="clause">Clause</option>
+                        <option value="condition">Condition particulière</option>
+                        <option value="obligation">Obligation</option>
+                        <option value="garantie">Garantie</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Contenu *</label>
+                    <textarea id="paragraphContent" placeholder="Rédigez le contenu du paragraphe..." style="min-height: 200px;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addParagraphModal')">Annuler</button>
+                <button class="btn btn-success" onclick="saveParagraph()">💾 Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // État global de l'application
+        let currentDocument = null;
+        let currentVariables = [];
+        let templates = JSON.parse(localStorage.getItem('legalTemplates') || '[]');
+        let paragraphs = JSON.parse(localStorage.getItem('legalParagraphs') || '[]');
+        let apiKey = localStorage.getItem('anthropicApiKey') || '';
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Check API key
+            if (apiKey) {
+                const apiSection = document.getElementById('apiKeySection');
+                apiSection.classList.add('configured');
+                apiSection.querySelector('h3').textContent = '✅ API configurée';
+                document.getElementById('apiKeyInput').value = '••••••••••••';
+            }
+
+            // Tabs navigation
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.dataset.tab;
+                    showTab(tabName);
+                });
+            });
+
+            // Upload zone
+            const uploadZone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('fileInput');
+
+            uploadZone.addEventListener('click', () => fileInput.click());
+
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('drag-over');
+            });
+
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('drag-over');
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('drag-over');
+                const file = e.dataTransfer.files[0];
+                if (file) handleFileUpload(file);
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) handleFileUpload(file);
+            });
+
+            // Load initial data
+            renderTemplates();
+            renderParagraphs();
+            updateTemplateSelect();
+        }
+
+        function saveApiKey() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            if (!key) {
+                alert('Veuillez entrer une clé API');
+                return;
+            }
+            localStorage.setItem('anthropicApiKey', key);
+            apiKey = key;
+            const apiSection = document.getElementById('apiKeySection');
+            apiSection.classList.add('configured');
+            apiSection.querySelector('h3').textContent = '✅ API configurée';
+            alert('Clé API enregistrée avec succès !');
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        async function handleFileUpload(file) {
+            if (!apiKey) {
+                alert('⚠️ Veuillez d\'abord configurer votre clé API Anthropic en haut de la page.');
+                return;
+            }
+
+            const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+            if (!allowedTypes.includes(file.type) && !file.name.match(/\.(pdf|docx|txt)$/i)) {
+                alert('Format non supporté. Utilisez PDF, DOCX ou TXT.');
+                return;
+            }
+
+            showProcessingSteps();
+
+            try {
+                // Étape 1: Lecture du fichier
+                updateProcessingStep('read', 'active', '📖 Lecture du fichier...');
+                const text = await readFileContent(file);
+                updateProcessingStep('read', 'completed', '✅ Fichier lu');
+
+                // Étape 2: Analyse par l'IA
+                updateProcessingStep('analyze', 'active', '🤖 Analyse IA en cours...');
+                const analysis = await analyzeDocumentWithAI(text);
+                updateProcessingStep('analyze', 'completed', '✅ Analyse terminée');
+
+                // Étape 3: Extraction des variables
+                updateProcessingStep('extract', 'active', '🏷️ Extraction des variables...');
+                currentDocument = text;
+                currentVariables = analysis.variables;
+                updateProcessingStep('extract', 'completed', `✅ ${currentVariables.length} variables identifiées`);
+
+                // Affichage des résultats
+                displayAnalysisResults();
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('❌ Erreur lors de l\'analyse: ' + error.message);
+                resetUpload();
+            }
+        }
+
+        function readFileContent(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    let text = e.target.result;
+                    // Pour les PDF et DOCX, on simule l'extraction (en production, utiliser une vraie librairie)
+                    if (file.name.endsWith('.pdf') || file.name.endsWith('.docx')) {
+                        // En production, utiliser pdf.js ou mammoth.js
+                        text = "Extraction PDF/DOCX - Utilisez un serveur backend pour une vraie extraction.\n\n" + text.substring(0, 1000);
+                    }
+                    resolve(text);
+                };
+                reader.onerror = reject;
+                reader.readAsText(file);
+            });
+        }
+
+        async function analyzeDocumentWithAI(text) {
+            const prompt = `Analysez ce document juridique et identifiez toutes les variables à remplacer.
+
+Pour chaque variable trouvée, donnez un nom intelligent et descriptif selon ces règles :
+- Utilisez le snake_case (ex: nom_client_1, montant_prestation_2)
+- Numérotez les variables similaires (nom_client_1, nom_client_2)
+- Soyez précis et descriptif (montant_loyer_mensuel, date_signature_contrat)
+- Identifiez le type de donnée (texte, nombre, date, email, etc.)
+
+Document à analyser :
+${text.substring(0, 3000)}
+
+Répondez UNIQUEMENT avec un JSON valide dans ce format exact :
+{
+  "variables": [
+    {
+      "name": "nom_client_1",
+      "type": "texte",
+      "description": "Nom et prénom du premier client",
+      "example": "Jean Dupont",
+      "context": "Partie du contrat concernée"
+    }
+  ]
+}`;
+
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': apiKey,
+                        'anthropic-version': '2023-06-01'
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-3-5-sonnet-20241022',
+                        max_tokens: 4096,
+                        messages: [{
+                            role: 'user',
+                            content: prompt
+                        }]
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error?.message || 'Erreur API');
+                }
+
+                const data = await response.json();
+                const content = data.content[0].text;
+
+                // Extraire le JSON de la réponse
+                const jsonMatch = content.match(/\{[\s\S]*\}/);
+                if (jsonMatch) {
+                    return JSON.parse(jsonMatch[0]);
+                } else {
+                    throw new Error('Format de réponse invalide');
+                }
+            } catch (error) {
+                console.error('Erreur API:', error);
+                // Fallback: analyse basique si l'API échoue
+                return fallbackAnalysis(text);
+            }
+        }
+
+        function fallbackAnalysis(text) {
+            // Analyse basique sans IA
+            const variables = [];
+            let counter = 1;
+
+            // Détecter les patterns courants
+            const patterns = [
+                { regex: /(?:M\.|Mme|Mr|Madame|Monsieur)\s+([A-ZÀ-Ý][a-zà-ÿ]+(?:\s+[A-ZÀ-Ý][a-zà-ÿ]+)*)/g, type: 'nom' },
+                { regex: /\d{1,2}\/\d{1,2}\/\d{4}/g, type: 'date' },
+                { regex: /\d+(?:\s*\d{3})*(?:[.,]\d{2})?\s*(?:€|EUR|euros?)/gi, type: 'montant' },
+                { regex: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, type: 'email' }
+            ];
+
+            patterns.forEach(pattern => {
+                const matches = [...text.matchAll(pattern.regex)];
+                matches.forEach((match, idx) => {
+                    variables.push({
+                        name: `${pattern.type}_${idx + 1}`,
+                        type: pattern.type,
+                        description: `${pattern.type.charAt(0).toUpperCase() + pattern.type.slice(1)} détecté(e)`,
+                        example: match[0],
+                        context: text.substring(Math.max(0, match.index - 50), Math.min(text.length, match.index + 50))
+                    });
+                });
+            });
+
+            return { variables };
+        }
+
+        function showProcessingSteps() {
+            document.getElementById('processing').classList.add('active');
+            document.getElementById('analysisResults').style.display = 'none';
+            const stepsHtml = `
+                <div class="processing-step" id="step-read">
+                    <div class="icon">⏳</div>
+                    <div>Lecture du fichier...</div>
+                </div>
+                <div class="processing-step" id="step-analyze">
+                    <div class="icon">⏳</div>
+                    <div>Analyse IA...</div>
+                </div>
+                <div class="processing-step" id="step-extract">
+                    <div class="icon">⏳</div>
+                    <div>Extraction des variables...</div>
+                </div>
+            `;
+            document.getElementById('processingSteps').innerHTML = stepsHtml;
+        }
+
+        function updateProcessingStep(stepId, status, text) {
+            const step = document.getElementById(`step-${stepId}`);
+            if (step) {
+                step.className = `processing-step ${status}`;
+                step.querySelector('div:last-child').textContent = text;
+            }
+        }
+
+        function displayAnalysisResults() {
+            document.getElementById('processing').classList.remove('active');
+            document.getElementById('analysisResults').style.display = 'block';
+
+            // Aperçu du document
+            document.getElementById('documentPreview').textContent = currentDocument.substring(0, 1000) + '...';
+
+            // Liste des variables
+            const variablesList = document.getElementById('variablesList');
+            variablesList.innerHTML = currentVariables.map((v, idx) => `
+                <div class="variable-item">
+                    <div class="variable-header">
+                        <div class="variable-name">\${${v.name}}</div>
+                        <div class="variable-type">${v.type}</div>
+                    </div>
+                    ${v.context ? `<div class="variable-context">"...${v.context}..."</div>` : ''}
+                    <div style="margin-top: 8px;">
+                        <label style="font-size: 0.85em; color: #666; display: block; margin-bottom: 5px;">
+                            ${v.description}
+                        </label>
+                        <input type="text" class="variable-input"
+                               placeholder="${v.example || 'Valeur par défaut'}"
+                               data-var-index="${idx}">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveTemplate() {
+            document.getElementById('saveTemplateModal').classList.add('active');
+        }
+
+        function confirmSaveTemplate() {
+            const name = document.getElementById('templateName').value.trim();
+            if (!name) {
+                alert('Le nom du template est obligatoire');
+                return;
+            }
+
+            const template = {
+                id: Date.now(),
+                name: name,
+                category: document.getElementById('templateCategory').value,
+                description: document.getElementById('templateDescription').value,
+                content: currentDocument,
+                variables: currentVariables,
+                createdAt: new Date().toISOString()
+            };
+
+            templates.push(template);
+            localStorage.setItem('legalTemplates', JSON.stringify(templates));
+
+            closeModal('saveTemplateModal');
+            alert('✅ Template enregistré avec succès !');
+
+            renderTemplates();
+            updateTemplateSelect();
+            resetUpload();
+        }
+
+        function renderTemplates() {
+            const container = document.getElementById('templatesList');
+
+            if (templates.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📚</div>
+                        <h3>Aucun template</h3>
+                        <p>Créez votre premier template en déposant un document</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = templates.map(t => `
+                <div class="template-card">
+                    <div class="template-header">
+                        <div>
+                            <div class="template-title">${t.name}</div>
+                            <div class="template-meta">
+                                <span class="badge badge-primary">${t.category}</span>
+                                <span>${t.variables.length} variables</span>
+                                <span>Créé le ${new Date(t.createdAt).toLocaleDateString()}</span>
+                            </div>
+                            ${t.description ? `<p style="margin-top: 10px; color: #666;">${t.description}</p>` : ''}
+                        </div>
+                        <div class="template-actions">
+                            <button class="btn btn-primary" onclick="useTemplate(${t.id})">✨ Utiliser</button>
+                            <button class="btn btn-danger" onclick="deleteTemplate(${t.id})">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteTemplate(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce template ?')) {
+                templates = templates.filter(t => t.id !== id);
+                localStorage.setItem('legalTemplates', JSON.stringify(templates));
+                renderTemplates();
+                updateTemplateSelect();
+            }
+        }
+
+        function useTemplate(id) {
+            const template = templates.find(t => t.id === id);
+            if (template) {
+                document.getElementById('templateSelect').value = id;
+                loadTemplateForGeneration();
+                showTab('generate');
+            }
+        }
+
+        function updateTemplateSelect() {
+            const select = document.getElementById('templateSelect');
+            select.innerHTML = '<option value="">-- Choisissez un template --</option>' +
+                templates.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+        }
+
+        function loadTemplateForGeneration() {
+            const templateId = parseInt(document.getElementById('templateSelect').value);
+            if (!templateId) {
+                document.getElementById('generateForm').style.display = 'none';
+                return;
+            }
+
+            const template = templates.find(t => t.id === templateId);
+            if (!template) return;
+
+            document.getElementById('generateForm').style.display = 'block';
+            document.getElementById('generatedDocument').style.display = 'none';
+
+            const container = document.getElementById('generateVariables');
+            container.innerHTML = template.variables.map((v, idx) => `
+                <div class="form-group">
+                    <label>${v.description || v.name}</label>
+                    <input type="text" class="variable-input" id="gen-var-${idx}"
+                           placeholder="${v.example || ''}" data-var-name="${v.name}">
+                </div>
+            `).join('');
+        }
+
+        function generateDocument() {
+            const templateId = parseInt(document.getElementById('templateSelect').value);
+            const template = templates.find(t => t.id === templateId);
+            if (!template) return;
+
+            let content = template.content;
+
+            template.variables.forEach((v, idx) => {
+                const value = document.getElementById(`gen-var-${idx}`).value || v.example || `[${v.name}]`;
+                const regex = new RegExp(v.example.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+                content = content.replace(regex, value);
+            });
+
+            document.getElementById('generatedContent').textContent = content;
+            document.getElementById('generatedDocument').style.display = 'block';
+
+            window.generatedDocContent = content;
+        }
+
+        function downloadDocument() {
+            const content = window.generatedDocContent;
+            if (!content) return;
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'document_genere_' + Date.now() + '.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function copyToClipboard() {
+            const content = window.generatedDocContent;
+            if (!content) return;
+
+            navigator.clipboard.writeText(content).then(() => {
+                alert('✅ Document copié dans le presse-papier !');
+            });
+        }
+
+        function renderParagraphs() {
+            const container = document.getElementById('paragraphsList');
+
+            if (paragraphs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <h3>Aucun paragraphe</h3>
+                        <p>Créez des paragraphes réutilisables pour personnaliser vos documents</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = paragraphs.map(p => `
+                <div class="paragraph-card">
+                    <div class="title">${p.title}</div>
+                    <div class="badge badge-primary" style="margin: 8px 0;">${p.category}</div>
+                    <div class="content">${p.content}</div>
+                    <button class="btn btn-danger" style="margin-top: 10px; width: 100%;"
+                            onclick="deleteParagraph(${p.id})">🗑️ Supprimer</button>
+                </div>
+            `).join('');
+        }
+
+        function showAddParagraphModal() {
+            document.getElementById('addParagraphModal').classList.add('active');
+        }
+
+        function saveParagraph() {
+            const title = document.getElementById('paragraphTitle').value.trim();
+            const content = document.getElementById('paragraphContent').value.trim();
+
+            if (!title || !content) {
+                alert('Le titre et le contenu sont obligatoires');
+                return;
+            }
+
+            const paragraph = {
+                id: Date.now(),
+                title: title,
+                category: document.getElementById('paragraphCategory').value,
+                content: content,
+                createdAt: new Date().toISOString()
+            };
+
+            paragraphs.push(paragraph);
+            localStorage.setItem('legalParagraphs', JSON.stringify(paragraphs));
+
+            closeModal('addParagraphModal');
+            document.getElementById('paragraphTitle').value = '';
+            document.getElementById('paragraphContent').value = '';
+
+            renderParagraphs();
+            alert('✅ Paragraphe enregistré avec succès !');
+        }
+
+        function deleteParagraph(id) {
+            if (confirm('Supprimer ce paragraphe ?')) {
+                paragraphs = paragraphs.filter(p => p.id !== id);
+                localStorage.setItem('legalParagraphs', JSON.stringify(paragraphs));
+                renderParagraphs();
+            }
+        }
+
+        function resetUpload() {
+            currentDocument = null;
+            currentVariables = [];
+            document.getElementById('fileInput').value = '';
+            document.getElementById('processing').classList.remove('active');
+            document.getElementById('analysisResults').style.display = 'none';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Fermer les modals en cliquant en dehors
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

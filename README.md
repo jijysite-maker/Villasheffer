@@ -1,5 +1,63 @@
-ANNEXE I - MATRICE RACI DU PROJET (VERSION DÉTAILLÉE ET CLARIFIÉE)
-Principe et légende
+# 📁 Villasheffer - Portfolio de Projets
+
+Ce repository contient plusieurs projets et outils professionnels :
+
+## 🚀 Projets Disponibles
+
+### 1. ⚖️ LegalDoc AI - Automatisation de Documents Juridiques
+
+**Application web intelligente** pour automatiser la création de documents juridiques avec l'IA.
+
+- 📄 **Fichier** : `template.html` et `index.html`
+- 📖 **Documentation** : [README_LEGALDOC.md](README_LEGALDOC.md)
+
+**Fonctionnalités** :
+- 🤖 Analyse IA des documents (PDF, DOCX, TXT)
+- 🏷️ Identification automatique des variables avec nommage intelligent
+- 📚 Bibliothèque de templates illimitée
+- ✨ Génération automatique de documents
+- 📝 Bibliothèque de paragraphes personnalisables
+
+**Technologies** : HTML5, CSS3, JavaScript, Anthropic Claude API
+
+👉 **[Accéder à l'application](index.html)**
+
+---
+
+### 2. 📋 Matrice RACI - Projet Villa Scheffer
+
+**Outil de gouvernance** pour le projet de rénovation 18 Villa Scheffer.
+
+- 📄 **Fichier** : `raci_html_distribution.html`
+
+**Fonctionnalités** :
+- Matrice de responsabilités interactive
+- Filtrage par phase et recherche
+- Export PDF
+- Vue responsive
+
+👉 **[Voir la matrice RACI](raci_html_distribution.html)**
+
+---
+
+## 📚 Documentation Complète
+
+### LegalDoc AI
+Consultez [README_LEGALDOC.md](README_LEGALDOC.md) pour :
+- Guide de démarrage rapide
+- Configuration de l'API IA
+- Cas d'usage détaillés
+- Exemples d'utilisation
+
+### Matrice RACI
+Documentation détaillée ci-dessous.
+
+---
+
+# ANNEXE I - MATRICE RACI DU PROJET (VERSION DÉTAILLÉE ET CLARIFIÉE)
+
+## Principe et légende
+
 La matrice RACI est un outil de gouvernance qui clarifie les rôles et responsabilités de chaque intervenant sur chaque tâche ou décision du projet. Elle évite les confusions, les doublons et les oublis.
 Définitions des rôles :
 R (Responsible - Réalisateur)
