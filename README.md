@@ -1,4 +1,159 @@
-ANNEXE I - MATRICE RACI DU PROJET (VERSION DÉTAILLÉE ET CLARIFIÉE)
+# 🏗️ Projet Villasheffer - Outils de Gestion Juridique et de Projet
+
+## 📋 Vue d'ensemble
+
+Ce repository contient un ensemble d'outils professionnels pour la gestion de projets de construction/rénovation et la rédaction juridique :
+
+### 🛠️ Outils disponibles
+
+1. **📝 Éditeur Automatique de Contrats** (`contract_editor.html`)
+   - Création et gestion de templates de contrats juridiques
+   - Transformation de templates en actes juridiques personnalisés
+   - Remplissage automatique de variables
+   - Export PDF professionnel
+   - 2 templates pré-configurés (Prestation de Services, Maîtrise d'Œuvre)
+
+2. **📊 Matrice RACI Interactive** (`raci_html_distribution.html`)
+   - Visualisation interactive des responsabilités projet
+   - Filtrage par phase et recherche
+   - Export PDF
+   - 12 phases de projet détaillées
+
+## 🚀 Démarrage rapide
+
+### Éditeur de Contrats
+
+```bash
+# Ouvrir directement dans le navigateur
+open contract_editor.html
+# ou
+firefox contract_editor.html
+```
+
+**Utilisation :**
+1. Sélectionnez un template dans la barre latérale
+2. Remplissez les variables du contrat
+3. Cliquez sur "Appliquer les variables"
+4. Exportez en PDF
+
+📖 **Guide complet** : Consultez `GUIDE_EDITEUR_CONTRATS.md`
+
+### Matrice RACI
+
+```bash
+# Ouvrir dans le navigateur
+open raci_html_distribution.html
+```
+
+**Fonctionnalités :**
+- Filtrage par phase de projet
+- Recherche de tâches
+- Statistiques en temps réel
+- Export PDF
+
+## 📁 Structure du projet
+
+```
+Villasheffer/
+├── contract_editor.html           # Éditeur automatique de contrats
+├── raci_html_distribution.html    # Matrice RACI interactive
+├── GUIDE_EDITEUR_CONTRATS.md      # Guide d'utilisation détaillé
+└── README.md                       # Ce fichier
+```
+
+## 🎯 Cas d'usage
+
+### Pour les professionnels du bâtiment
+- Générer rapidement des contrats de maîtrise d'œuvre
+- Suivre les responsabilités avec la matrice RACI
+- Adapter les templates à chaque projet
+
+### Pour les prestataires de services
+- Créer des contrats de prestation personnalisés
+- Gérer les variables clients facilement
+- Exporter des PDF professionnels
+
+### Pour les juristes
+- Base de templates juridiques
+- Personnalisation rapide
+- Cohérence documentaire
+
+## 📝 Templates de contrats disponibles
+
+| Template | Description | Variables |
+|----------|-------------|-----------|
+| **Prestation de Services** | Contrat standard pour prestations | 16 variables |
+| **Maîtrise d'Œuvre** | Spécialisé construction/rénovation | 18 variables |
+
+## 🔧 Fonctionnalités techniques
+
+### Éditeur de Contrats
+- ✅ Éditeur WYSIWYG intégré
+- ✅ Système de variables dynamiques
+- ✅ Formatage de texte (gras, italique, souligné)
+- ✅ Insertion de clauses juridiques
+- ✅ Sauvegarde locale (LocalStorage)
+- ✅ Export PDF via impression
+- ✅ Compteur de mots en temps réel
+- ✅ Templates personnalisables
+
+### Matrice RACI
+- ✅ 12 phases de projet
+- ✅ 8 intervenants
+- ✅ Filtrage et recherche
+- ✅ Responsive design
+- ✅ Export PDF
+
+## 📚 Documentation
+
+- **Guide de l'éditeur** : `GUIDE_EDITEUR_CONTRATS.md` - Guide complet avec exemples
+- **Matrice RACI** : Voir annexe ci-dessous pour la documentation complète
+
+## 🔐 Conformité juridique
+
+⚠️ **Important** : Les templates fournis sont des exemples génériques.
+
+**Recommandations :**
+- Consultez un avocat pour valider vos contrats
+- Adaptez les clauses à votre situation spécifique
+- Vérifiez la conformité avec la législation en vigueur
+- Conservez toujours des copies signées
+
+## 💾 Sauvegarde et partage
+
+Les templates personnalisés sont sauvegardés localement dans le navigateur. Pour les partager :
+1. Exportez vos contrats en PDF
+2. Copiez le fichier HTML modifié
+3. Ou utilisez la fonction "Sauvegarder"
+
+## 🆘 Support
+
+**Documentation :**
+- Guide d'utilisation : `GUIDE_EDITEUR_CONTRATS.md`
+- Matrice RACI : Section ci-dessous
+
+**Dépannage courant :**
+- Les variables ne s'appliquent pas → Vérifiez d'avoir cliqué sur "Appliquer"
+- Export PDF → Utilisez Ctrl+P et "Enregistrer en PDF"
+- Templates non sauvegardés → Vérifiez que vous n'êtes pas en navigation privée
+
+## 🔄 Versions
+
+**Version actuelle** : 1.0
+
+**Changelog :**
+- v1.0 (Nov 2025) : Lancement initial
+  - Éditeur de contrats avec 2 templates
+  - Matrice RACI interactive
+  - Guide d'utilisation complet
+
+## 📄 Licence
+
+Outils fournis tels quels pour faciliter la gestion de projet et la rédaction juridique.
+
+---
+
+# ANNEXE I - MATRICE RACI DU PROJET (VERSION DÉTAILLÉE ET CLARIFIÉE)
 Principe et légende
 La matrice RACI est un outil de gouvernance qui clarifie les rôles et responsabilités de chaque intervenant sur chaque tâche ou décision du projet. Elle évite les confusions, les doublons et les oublis.
 Définitions des rôles :

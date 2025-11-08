@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Éditeur Automatique de Contrats Juridiques</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--light);
+            border-right: 2px solid var(--border);
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .template-list {
+            list-style: none;
+        }
+
+        .template-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .template-item:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .template-item.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .template-item h3 {
+            font-size: 0.95em;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .template-item p {
+            font-size: 0.8em;
+            color: #6b7280;
+        }
+
+        /* Editor Area */
+        .editor-area {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .toolbar {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding-right: 15px;
+            border-right: 2px solid var(--border);
+        }
+
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+
+        /* Variables Panel */
+        .variables-panel {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .variables-panel h3 {
+            font-size: 1em;
+            margin-bottom: 15px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .variables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .variable-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .variable-field label {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .variable-field input,
+        .variable-field textarea,
+        .variable-field select {
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .variable-field input:focus,
+        .variable-field textarea:focus,
+        .variable-field select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Editor */
+        .editor-container {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .editor-header {
+            background: var(--light);
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-header h3 {
+            font-size: 1.1em;
+            color: var(--dark);
+        }
+
+        .editor-content {
+            padding: 40px;
+            min-height: 600px;
+            background: white;
+            font-family: 'Times New Roman', serif;
+            font-size: 12pt;
+            line-height: 1.8;
+        }
+
+        .editor-content:focus {
+            outline: none;
+        }
+
+        .editor-content h1 {
+            text-align: center;
+            font-size: 18pt;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .editor-content h2 {
+            font-size: 14pt;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .editor-content p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .editor-content .variable {
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #92400e;
+            font-weight: 600;
+            border: 1px dashed #fbbf24;
+        }
+
+        .editor-content .clause {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+
+        .editor-content .signature-block {
+            margin-top: 50px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .editor-content .signature-section {
+            text-align: center;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5em;
+            color: var(--dark);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); }
+            to { transform: translateX(0); }
+        }
+
+        .notification.success { background: var(--success); }
+        .notification.error { background: var(--danger); }
+        .notification.info { background: var(--info); }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 2px solid var(--border);
+            }
+
+            .variables-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .app-container {
+                box-shadow: none;
+            }
+
+            .header, .sidebar, .toolbar, .variables-panel, .editor-header {
+                display: none !important;
+            }
+
+            .main-layout {
+                display: block;
+            }
+
+            .editor-content {
+                padding: 0;
+                font-size: 12pt;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1>📝 Éditeur Automatique de Contrats</h1>
+                <p>Transformez vos templates en actes juridiques professionnels</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-success" onclick="generatePDF()">
+                    📥 Exporter PDF
+                </button>
+                <button class="btn btn-warning" onclick="saveTemplate()">
+                    💾 Sauvegarder
+                </button>
+                <button class="btn btn-secondary" onclick="openNewTemplateModal()">
+                    ➕ Nouveau Template
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h2>📚 Templates disponibles</h2>
+                <ul class="template-list" id="templateList"></ul>
+
+                <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="openNewTemplateModal()">
+                    ➕ Créer un nouveau template
+                </button>
+            </div>
+
+            <!-- Editor Area -->
+            <div class="editor-area">
+                <!-- Toolbar -->
+                <div class="toolbar">
+                    <div class="toolbar-group">
+                        <button class="btn btn-sm btn-secondary" onclick="formatText('bold')">
+                            <strong>B</strong>
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="formatText('italic')">
+                            <em>I</em>
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="formatText('underline')">
+                            <u>U</u>
+                        </button>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <button class="btn btn-sm btn-secondary" onclick="insertVariable()">
+                            🏷️ Insérer variable
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="insertClause()">
+                            📋 Insérer clause
+                        </button>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <button class="btn btn-sm btn-success" onclick="fillVariables()">
+                            ✨ Remplir automatiquement
+                        </button>
+                        <button class="btn btn-sm btn-warning" onclick="clearEditor()">
+                            🗑️ Effacer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Variables Panel -->
+                <div class="variables-panel" id="variablesPanel" style="display: none;">
+                    <h3>⚙️ Variables du contrat</h3>
+                    <div class="variables-grid" id="variablesGrid"></div>
+                    <button class="btn btn-primary" style="margin-top: 15px;" onclick="applyVariables()">
+                        ✅ Appliquer les variables
+                    </button>
+                </div>
+
+                <!-- Editor -->
+                <div class="editor-container">
+                    <div class="editor-header">
+                        <h3 id="currentTemplateName">Nouveau document</h3>
+                        <div>
+                            <span id="wordCount" style="color: #6b7280; font-size: 0.9em;">0 mots</span>
+                        </div>
+                    </div>
+                    <div class="editor-content" id="editor" contenteditable="true">
+                        <h1>Sélectionnez un template ou créez-en un nouveau</h1>
+                        <p>Utilisez la barre latérale pour choisir un template de contrat prédéfini, ou créez votre propre template personnalisé.</p>
+                        <p>Les variables sont identifiées par des balises spéciales et peuvent être remplies automatiquement.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Template Modal -->
+    <div class="modal" id="newTemplateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Créer un nouveau template</h2>
+                <button class="close-modal" onclick="closeModal('newTemplateModal')">×</button>
+            </div>
+            <form onsubmit="createNewTemplate(event)">
+                <div class="form-group">
+                    <label>Nom du template</label>
+                    <input type="text" id="templateName" required placeholder="Ex: Contrat de prestation de services">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="templateDescription" required placeholder="Décrivez brièvement ce template..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <select id="templateCategory" required>
+                        <option value="">Choisir une catégorie</option>
+                        <option value="commercial">Commercial</option>
+                        <option value="travail">Droit du travail</option>
+                        <option value="immobilier">Immobilier</option>
+                        <option value="construction">Construction</option>
+                        <option value="services">Prestations de services</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    ✅ Créer le template
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Insert Variable Modal -->
+    <div class="modal" id="insertVariableModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Insérer une variable</h2>
+                <button class="close-modal" onclick="closeModal('insertVariableModal')">×</button>
+            </div>
+            <form onsubmit="confirmInsertVariable(event)">
+                <div class="form-group">
+                    <label>Nom de la variable</label>
+                    <input type="text" id="variableName" required placeholder="Ex: nom_client">
+                </div>
+                <div class="form-group">
+                    <label>Label (texte affiché)</label>
+                    <input type="text" id="variableLabel" required placeholder="Ex: Nom du client">
+                </div>
+                <div class="form-group">
+                    <label>Type de variable</label>
+                    <select id="variableType" required>
+                        <option value="text">Texte</option>
+                        <option value="date">Date</option>
+                        <option value="number">Nombre</option>
+                        <option value="email">Email</option>
+                        <option value="textarea">Texte long</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    ✅ Insérer
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let templates = [
+            {
+                id: 'template-1',
+                name: 'Contrat de Prestation de Services',
+                description: 'Contrat standard pour prestations de services',
+                category: 'services',
+                content: `<h1>CONTRAT DE PRESTATION DE SERVICES</h1>
+
+<h2>Article 1 - Les Parties</h2>
+<p>Entre les soussignés :</p>
+<p><strong>Le Prestataire :</strong> <span class="variable" data-var="prestataire_nom">{{prestataire_nom}}</span>, <span class="variable" data-var="prestataire_statut">{{prestataire_statut}}</span>, immatriculée au RCS de <span class="variable" data-var="prestataire_ville">{{prestataire_ville}}</span> sous le numéro <span class="variable" data-var="prestataire_siret">{{prestataire_siret}}</span>, dont le siège social est situé <span class="variable" data-var="prestataire_adresse">{{prestataire_adresse}}</span>.</p>
+
+<p><strong>Le Client :</strong> <span class="variable" data-var="client_nom">{{client_nom}}</span>, domicilié(e) à <span class="variable" data-var="client_adresse">{{client_adresse}}</span>.</p>
+
+<h2>Article 2 - Objet du contrat</h2>
+<p>Le présent contrat a pour objet de définir les conditions dans lesquelles le Prestataire s'engage à fournir au Client les services suivants : <span class="variable" data-var="services_description">{{services_description}}</span>.</p>
+
+<h2>Article 3 - Durée</h2>
+<p>Le présent contrat est conclu pour une durée de <span class="variable" data-var="duree_contrat">{{duree_contrat}}</span>, à compter du <span class="variable" data-var="date_debut">{{date_debut}}</span> et prendra fin le <span class="variable" data-var="date_fin">{{date_fin}}</span>.</p>
+
+<h2>Article 4 - Prix et modalités de paiement</h2>
+<p>Le prix des prestations est fixé à <span class="variable" data-var="montant_total">{{montant_total}}</span> euros TTC.</p>
+<p>Le paiement sera effectué selon les modalités suivantes : <span class="variable" data-var="modalites_paiement">{{modalites_paiement}}</span>.</p>
+
+<h2>Article 5 - Obligations du Prestataire</h2>
+<div class="clause">
+    <p>Le Prestataire s'engage à :</p>
+    <p>- Exécuter les prestations avec tout le soin et la diligence requis ;</p>
+    <p>- Respecter les délais convenus ;</p>
+    <p>- Informer le Client de tout événement susceptible de retarder l'exécution des prestations.</p>
+</div>
+
+<h2>Article 6 - Obligations du Client</h2>
+<div class="clause">
+    <p>Le Client s'engage à :</p>
+    <p>- Fournir au Prestataire toutes les informations nécessaires à la bonne exécution des prestations ;</p>
+    <p>- Régler les factures dans les délais convenus.</p>
+</div>
+
+<h2>Article 7 - Responsabilité</h2>
+<p>Le Prestataire est responsable de la bonne exécution des prestations dans le respect des règles de l'art et de la réglementation en vigueur.</p>
+
+<h2>Article 8 - Résiliation</h2>
+<p>Le présent contrat pourra être résilié par l'une ou l'autre des parties moyennant un préavis de <span class="variable" data-var="preavis_resiliation">{{preavis_resiliation}}</span>.</p>
+
+<h2>Article 9 - Confidentialité</h2>
+<p>Les parties s'engagent à préserver la confidentialité de toutes les informations échangées dans le cadre de l'exécution du présent contrat.</p>
+
+<h2>Article 10 - Règlement des litiges</h2>
+<p>En cas de litige relatif à l'interprétation ou à l'exécution du présent contrat, les parties s'efforceront de le régler à l'amiable. À défaut, le litige sera porté devant le Tribunal de Commerce de <span class="variable" data-var="tribunal_competent">{{tribunal_competent}}</span>.</p>
+
+<p style="margin-top: 50px;"><strong>Fait en deux exemplaires originaux,</strong></p>
+<p>À <span class="variable" data-var="lieu_signature">{{lieu_signature}}</span>, le <span class="variable" data-var="date_signature">{{date_signature}}</span></p>
+
+<div class="signature-block">
+    <div class="signature-section">
+        <p><strong>Le Prestataire</strong></p>
+        <p style="margin-top: 60px;">Signature</p>
+    </div>
+    <div class="signature-section">
+        <p><strong>Le Client</strong></p>
+        <p style="margin-top: 60px;">Signature</p>
+    </div>
+</div>`,
+                variables: {
+                    prestataire_nom: { label: 'Nom du prestataire', type: 'text', value: '' },
+                    prestataire_statut: { label: 'Statut juridique', type: 'text', value: '' },
+                    prestataire_ville: { label: 'Ville RCS', type: 'text', value: '' },
+                    prestataire_siret: { label: 'Numéro SIRET', type: 'text', value: '' },
+                    prestataire_adresse: { label: 'Adresse prestataire', type: 'textarea', value: '' },
+                    client_nom: { label: 'Nom du client', type: 'text', value: '' },
+                    client_adresse: { label: 'Adresse client', type: 'textarea', value: '' },
+                    services_description: { label: 'Description des services', type: 'textarea', value: '' },
+                    duree_contrat: { label: 'Durée du contrat', type: 'text', value: '' },
+                    date_debut: { label: 'Date de début', type: 'date', value: '' },
+                    date_fin: { label: 'Date de fin', type: 'date', value: '' },
+                    montant_total: { label: 'Montant total (€)', type: 'number', value: '' },
+                    modalites_paiement: { label: 'Modalités de paiement', type: 'textarea', value: '' },
+                    preavis_resiliation: { label: 'Préavis de résiliation', type: 'text', value: '' },
+                    tribunal_competent: { label: 'Tribunal compétent', type: 'text', value: '' },
+                    lieu_signature: { label: 'Lieu de signature', type: 'text', value: '' },
+                    date_signature: { label: 'Date de signature', type: 'date', value: '' }
+                }
+            },
+            {
+                id: 'template-2',
+                name: 'Contrat de Maîtrise d\'Œuvre',
+                description: 'Contrat pour travaux de construction/rénovation',
+                category: 'construction',
+                content: `<h1>CONTRAT DE MAÎTRISE D'ŒUVRE</h1>
+
+<h2>Article 1 - Les Parties</h2>
+<p>Entre les soussignés :</p>
+<p><strong>Le Maître d'Ouvrage :</strong> <span class="variable" data-var="mo_nom">{{mo_nom}}</span>, domicilié(e) à <span class="variable" data-var="mo_adresse">{{mo_adresse}}</span>, ci-après dénommé « le Maître d'Ouvrage ».</p>
+
+<p><strong>Le Maître d'Œuvre :</strong> <span class="variable" data-var="moe_nom">{{moe_nom}}</span>, <span class="variable" data-var="moe_statut">{{moe_statut}}</span>, immatriculée sous le numéro <span class="variable" data-var="moe_siret">{{moe_siret}}</span>, dont le siège est situé <span class="variable" data-var="moe_adresse">{{moe_adresse}}</span>, ci-après dénommé « le Maître d'Œuvre ».</p>
+
+<h2>Article 2 - Objet de la mission</h2>
+<p>Le Maître d'Ouvrage confie au Maître d'Œuvre une mission de maîtrise d'œuvre concernant : <span class="variable" data-var="projet_description">{{projet_description}}</span>.</p>
+<p>Localisation des travaux : <span class="variable" data-var="adresse_travaux">{{adresse_travaux}}</span>.</p>
+
+<h2>Article 3 - Étendue de la mission</h2>
+<div class="clause">
+    <p>La mission du Maître d'Œuvre comprend les phases suivantes :</p>
+    <p>- Esquisse (ESQ)</p>
+    <p>- Avant-Projet Sommaire (APS)</p>
+    <p>- Avant-Projet Définitif (APD)</p>
+    <p>- Dossier de Consultation des Entreprises (DCE)</p>
+    <p>- Direction de l'Exécution des Travaux (DET)</p>
+    <p>- Assistance aux Opérations de Réception (AOR)</p>
+</div>
+
+<h2>Article 4 - Honoraires</h2>
+<p>Les honoraires du Maître d'Œuvre sont fixés à <span class="variable" data-var="honoraires_total">{{honoraires_total}}</span> euros TTC, répartis comme suit :</p>
+<div class="clause">
+    <p>- ESQ : <span class="variable" data-var="honoraires_esq">{{honoraires_esq}}</span> %</p>
+    <p>- APS : <span class="variable" data-var="honoraires_aps">{{honoraires_aps}}</span> %</p>
+    <p>- APD : <span class="variable" data-var="honoraires_apd">{{honoraires_apd}}</span> %</p>
+    <p>- DCE : <span class="variable" data-var="honoraires_dce">{{honoraires_dce}}</span> %</p>
+    <p>- DET : <span class="variable" data-var="honoraires_det">{{honoraires_det}}</span> %</p>
+    <p>- AOR : <span class="variable" data-var="honoraires_aor">{{honoraires_aor}}</span> %</p>
+</div>
+
+<h2>Article 5 - Délais d'exécution</h2>
+<p>La durée prévisionnelle de la mission est de <span class="variable" data-var="duree_mission">{{duree_mission}}</span>, à compter de la signature du présent contrat.</p>
+<p>Date de début souhaitée des travaux : <span class="variable" data-var="date_debut_travaux">{{date_debut_travaux}}</span></p>
+
+<h2>Article 6 - Obligations du Maître d'Œuvre</h2>
+<div class="clause">
+    <p>Le Maître d'Œuvre s'engage à :</p>
+    <p>- Concevoir le projet conformément aux besoins exprimés par le Maître d'Ouvrage ;</p>
+    <p>- Respecter le budget prévisionnel des travaux ;</p>
+    <p>- Assurer le suivi et la coordination des entreprises ;</p>
+    <p>- Vérifier la conformité des travaux aux plans et au CCTP.</p>
+</div>
+
+<h2>Article 7 - Obligations du Maître d'Ouvrage</h2>
+<div class="clause">
+    <p>Le Maître d'Ouvrage s'engage à :</p>
+    <p>- Fournir tous les documents nécessaires (diagnostics, plans existants, etc.) ;</p>
+    <p>- Valider chaque phase dans un délai de 10 jours ouvrés ;</p>
+    <p>- Régler les honoraires selon l'échéancier convenu ;</p>
+    <p>- Permettre l'accès au site pour toutes les visites nécessaires.</p>
+</div>
+
+<h2>Article 8 - Assurances</h2>
+<p>Le Maître d'Œuvre atteste être titulaire d'une assurance responsabilité civile professionnelle et d'une assurance décennale.</p>
+
+<h2>Article 9 - Propriété intellectuelle</h2>
+<p>Les plans, études et documents établis par le Maître d'Œuvre restent sa propriété intellectuelle.</p>
+
+<h2>Article 10 - Résiliation</h2>
+<p>Le présent contrat peut être résilié par l'une ou l'autre des parties en cas de manquement grave aux obligations contractuelles, après mise en demeure restée sans effet pendant 15 jours.</p>
+
+<h2>Article 11 - Litige</h2>
+<p>Tout litige relatif au présent contrat sera porté devant le Tribunal de <span class="variable" data-var="tribunal_competent">{{tribunal_competent}}</span>.</p>
+
+<p style="margin-top: 50px;"><strong>Fait en deux exemplaires originaux,</strong></p>
+<p>À <span class="variable" data-var="lieu_signature">{{lieu_signature}}</span>, le <span class="variable" data-var="date_signature">{{date_signature}}</span></p>
+
+<div class="signature-block">
+    <div class="signature-section">
+        <p><strong>Le Maître d'Ouvrage</strong></p>
+        <p style="margin-top: 60px;">Signature</p>
+    </div>
+    <div class="signature-section">
+        <p><strong>Le Maître d'Œuvre</strong></p>
+        <p style="margin-top: 60px;">Signature</p>
+    </div>
+</div>`,
+                variables: {
+                    mo_nom: { label: 'Nom du Maître d\'Ouvrage', type: 'text', value: '' },
+                    mo_adresse: { label: 'Adresse MO', type: 'textarea', value: '' },
+                    moe_nom: { label: 'Nom du Maître d\'Œuvre', type: 'text', value: '' },
+                    moe_statut: { label: 'Statut juridique MOE', type: 'text', value: '' },
+                    moe_siret: { label: 'SIRET MOE', type: 'text', value: '' },
+                    moe_adresse: { label: 'Adresse MOE', type: 'textarea', value: '' },
+                    projet_description: { label: 'Description du projet', type: 'textarea', value: '' },
+                    adresse_travaux: { label: 'Adresse des travaux', type: 'textarea', value: '' },
+                    honoraires_total: { label: 'Honoraires total (€)', type: 'number', value: '' },
+                    honoraires_esq: { label: '% ESQ', type: 'number', value: '10' },
+                    honoraires_aps: { label: '% APS', type: 'number', value: '15' },
+                    honoraires_apd: { label: '% APD', type: 'number', value: '20' },
+                    honoraires_dce: { label: '% DCE', type: 'number', value: '15' },
+                    honoraires_det: { label: '% DET', type: 'number', value: '30' },
+                    honoraires_aor: { label: '% AOR', type: 'number', value: '10' },
+                    duree_mission: { label: 'Durée de la mission', type: 'text', value: '' },
+                    date_debut_travaux: { label: 'Date début travaux', type: 'date', value: '' },
+                    tribunal_competent: { label: 'Tribunal compétent', type: 'text', value: '' },
+                    lieu_signature: { label: 'Lieu de signature', type: 'text', value: '' },
+                    date_signature: { label: 'Date de signature', type: 'date', value: '' }
+                }
+            }
+        ];
+
+        let currentTemplate = null;
+        let customTemplates = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTemplates();
+            setupEditor();
+            loadFromLocalStorage();
+        });
+
+        // Load templates list
+        function loadTemplates() {
+            const templateList = document.getElementById('templateList');
+            templateList.innerHTML = '';
+
+            const allTemplates = [...templates, ...customTemplates];
+            allTemplates.forEach(template => {
+                const li = document.createElement('li');
+                li.className = 'template-item';
+                li.innerHTML = `
+                    <h3>${template.name}</h3>
+                    <p>${template.description}</p>
+                `;
+                li.onclick = () => loadTemplate(template.id);
+                templateList.appendChild(li);
+            });
+        }
+
+        // Load template
+        function loadTemplate(templateId) {
+            const allTemplates = [...templates, ...customTemplates];
+            const template = allTemplates.find(t => t.id === templateId);
+
+            if (!template) return;
+
+            currentTemplate = template;
+            document.getElementById('editor').innerHTML = template.content;
+            document.getElementById('currentTemplateName').textContent = template.name;
+
+            // Show variables panel
+            const variablesPanel = document.getElementById('variablesPanel');
+            variablesPanel.style.display = 'block';
+
+            renderVariablesPanel();
+            updateWordCount();
+            showNotification('Template chargé avec succès', 'success');
+
+            // Highlight active template
+            document.querySelectorAll('.template-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.template-item').classList.add('active');
+        }
+
+        // Render variables panel
+        function renderVariablesPanel() {
+            if (!currentTemplate || !currentTemplate.variables) return;
+
+            const variablesGrid = document.getElementById('variablesGrid');
+            variablesGrid.innerHTML = '';
+
+            Object.entries(currentTemplate.variables).forEach(([key, varData]) => {
+                const fieldDiv = document.createElement('div');
+                fieldDiv.className = 'variable-field';
+
+                const label = document.createElement('label');
+                label.textContent = varData.label;
+
+                let input;
+                if (varData.type === 'textarea') {
+                    input = document.createElement('textarea');
+                    input.rows = 3;
+                } else {
+                    input = document.createElement('input');
+                    input.type = varData.type;
+                }
+
+                input.id = `var_${key}`;
+                input.value = varData.value || '';
+                input.placeholder = varData.label;
+
+                fieldDiv.appendChild(label);
+                fieldDiv.appendChild(input);
+                variablesGrid.appendChild(fieldDiv);
+            });
+        }
+
+        // Apply variables to document
+        function applyVariables() {
+            if (!currentTemplate) return;
+
+            let content = currentTemplate.content;
+
+            Object.entries(currentTemplate.variables).forEach(([key, varData]) => {
+                const input = document.getElementById(`var_${key}`);
+                if (input) {
+                    const value = input.value;
+                    const regex = new RegExp(`{{${key}}}`, 'g');
+                    content = content.replace(regex, value);
+                    currentTemplate.variables[key].value = value;
+                }
+            });
+
+            document.getElementById('editor').innerHTML = content;
+            updateWordCount();
+            showNotification('Variables appliquées avec succès', 'success');
+        }
+
+        // Fill variables with example data
+        function fillVariables() {
+            if (!currentTemplate) {
+                showNotification('Veuillez d\'abord charger un template', 'error');
+                return;
+            }
+
+            // Example data based on template type
+            if (currentTemplate.id === 'template-1') {
+                document.getElementById('var_prestataire_nom').value = 'AS CONCEPT';
+                document.getElementById('var_prestataire_statut').value = 'SARL';
+                document.getElementById('var_prestataire_ville').value = 'Paris';
+                document.getElementById('var_prestataire_siret').value = '123 456 789 00012';
+                document.getElementById('var_prestataire_adresse').value = '123 Rue de la République, 75001 Paris';
+                document.getElementById('var_client_nom').value = 'M. et Mme PANCHA';
+                document.getElementById('var_client_adresse').value = '18 Villa Scheffer, 75016 Paris';
+                document.getElementById('var_services_description').value = 'Conception et suivi de travaux de rénovation complète';
+                document.getElementById('var_duree_contrat').value = '12 mois';
+                document.getElementById('var_date_debut').value = new Date().toISOString().split('T')[0];
+                const endDate = new Date();
+                endDate.setMonth(endDate.getMonth() + 12);
+                document.getElementById('var_date_fin').value = endDate.toISOString().split('T')[0];
+                document.getElementById('var_montant_total').value = '150000';
+                document.getElementById('var_modalites_paiement').value = 'Paiement échelonné selon avancement des travaux';
+                document.getElementById('var_preavis_resiliation').value = '30 jours';
+                document.getElementById('var_tribunal_competent').value = 'Paris';
+                document.getElementById('var_lieu_signature').value = 'Paris';
+                document.getElementById('var_date_signature').value = new Date().toISOString().split('T')[0];
+            } else if (currentTemplate.id === 'template-2') {
+                document.getElementById('var_mo_nom').value = 'M. et Mme PANCHA';
+                document.getElementById('var_mo_adresse').value = '18 Villa Scheffer, 75016 Paris';
+                document.getElementById('var_moe_nom').value = 'AS CONCEPT';
+                document.getElementById('var_moe_statut').value = 'SARL';
+                document.getElementById('var_moe_siret').value = '123 456 789 00012';
+                document.getElementById('var_moe_adresse').value = '123 Rue de la République, 75001 Paris';
+                document.getElementById('var_projet_description').value = 'Rénovation complète d\'un appartement incluant cuisine, salles de bains et décoration';
+                document.getElementById('var_adresse_travaux').value = '18 Villa Scheffer, 75016 Paris';
+                document.getElementById('var_honoraires_total').value = '45000';
+                document.getElementById('var_duree_mission').value = '18 mois';
+                document.getElementById('var_date_debut_travaux').value = new Date().toISOString().split('T')[0];
+                document.getElementById('var_tribunal_competent').value = 'Paris';
+                document.getElementById('var_lieu_signature').value = 'Paris';
+                document.getElementById('var_date_signature').value = new Date().toISOString().split('T')[0];
+            }
+
+            showNotification('Variables remplies avec des données d\'exemple', 'info');
+        }
+
+        // Text formatting
+        function formatText(command) {
+            document.execCommand(command, false, null);
+        }
+
+        // Insert variable modal
+        function insertVariable() {
+            document.getElementById('insertVariableModal').classList.add('active');
+        }
+
+        function confirmInsertVariable(event) {
+            event.preventDefault();
+            const name = document.getElementById('variableName').value;
+            const label = document.getElementById('variableLabel').value;
+            const type = document.getElementById('variableType').value;
+
+            const variableSpan = `<span class="variable" data-var="${name}">{{${name}}}</span>`;
+            document.execCommand('insertHTML', false, variableSpan);
+
+            // Add to current template variables if exists
+            if (currentTemplate) {
+                if (!currentTemplate.variables) {
+                    currentTemplate.variables = {};
+                }
+                currentTemplate.variables[name] = { label, type, value: '' };
+                renderVariablesPanel();
+            }
+
+            closeModal('insertVariableModal');
+            event.target.reset();
+            showNotification('Variable insérée', 'success');
+        }
+
+        // Insert clause
+        function insertClause() {
+            const clauseHTML = `
+<div class="clause">
+    <p>- Point de clause à développer</p>
+</div>`;
+            document.execCommand('insertHTML', false, clauseHTML);
+        }
+
+        // Clear editor
+        function clearEditor() {
+            if (confirm('Êtes-vous sûr de vouloir effacer tout le contenu ?')) {
+                document.getElementById('editor').innerHTML = '<p>Commencez à écrire...</p>';
+                updateWordCount();
+            }
+        }
+
+        // New template modal
+        function openNewTemplateModal() {
+            document.getElementById('newTemplateModal').classList.add('active');
+        }
+
+        function createNewTemplate(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('templateName').value;
+            const description = document.getElementById('templateDescription').value;
+            const category = document.getElementById('templateCategory').value;
+
+            const newTemplate = {
+                id: 'custom-' + Date.now(),
+                name,
+                description,
+                category,
+                content: '<h1>' + name + '</h1><p>Commencez à rédiger votre template...</p>',
+                variables: {}
+            };
+
+            customTemplates.push(newTemplate);
+            loadTemplates();
+            loadTemplate(newTemplate.id);
+
+            closeModal('newTemplateModal');
+            event.target.reset();
+            showNotification('Nouveau template créé', 'success');
+            saveToLocalStorage();
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Word count
+        function updateWordCount() {
+            const text = document.getElementById('editor').innerText;
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0).length;
+            document.getElementById('wordCount').textContent = words + ' mots';
+        }
+
+        // Setup editor
+        function setupEditor() {
+            const editor = document.getElementById('editor');
+            editor.addEventListener('input', updateWordCount);
+        }
+
+        // Generate PDF
+        function generatePDF() {
+            window.print();
+            showNotification('Utilisez l\'impression du navigateur pour générer un PDF', 'info');
+        }
+
+        // Save template
+        function saveTemplate() {
+            if (!currentTemplate) {
+                showNotification('Aucun template chargé', 'error');
+                return;
+            }
+
+            currentTemplate.content = document.getElementById('editor').innerHTML;
+            saveToLocalStorage();
+            showNotification('Template sauvegardé', 'success');
+        }
+
+        // Local storage
+        function saveToLocalStorage() {
+            localStorage.setItem('customTemplates', JSON.stringify(customTemplates));
+            if (currentTemplate) {
+                localStorage.setItem('currentTemplate', JSON.stringify(currentTemplate));
+            }
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('customTemplates');
+            if (saved) {
+                customTemplates = JSON.parse(saved);
+                loadTemplates();
+            }
+        }
+
+        // Notifications
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Click outside modal to close
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
