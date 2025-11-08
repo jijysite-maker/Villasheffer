@@ -7,6 +7,8 @@ Ce repository contient un ensemble d'outils professionnels pour la gestion de pr
 ### 🛠️ Outils disponibles
 
 1. **📝 Éditeur Automatique de Contrats avec IA** (`contract_editor.html`)
+   - 🎨 **Interface moderne et professionnelle** (Design inspiré de PandaDoc, Notion, Linear)
+   - 🌓 **Mode sombre/clair** avec transition fluide
    - 🤖 **Extraction automatique de variables depuis vos documents** (PDF, DOCX, TXT, images)
    - 🧠 Analyse intelligente : noms, dates, montants, adresses, SIRET, emails...
    - 📊 Système de confiance (haute/moyenne/faible) pour chaque extraction
@@ -14,8 +16,10 @@ Ce repository contient un ensemble d'outils professionnels pour la gestion de pr
    - 📝 Création et gestion de templates de contrats juridiques
    - ✨ Transformation de templates en actes juridiques personnalisés
    - 🔄 Remplissage automatique des variables
+   - 💾 **Sauvegarde automatique** (toutes les 30 secondes)
    - 📥 Export PDF professionnel
-   - 🎯 2 templates pré-configurés (Prestation de Services, Maîtrise d'Œuvre)
+   - 🎯 **3 templates pré-configurés** (Prestation de Services, NDA Confidentialité, Contrat de Travail)
+   - 🔔 Notifications toast modernes
    - 🔒 Traitement 100% local (aucune donnée envoyée vers un serveur)
 
 2. **📊 Matrice RACI Interactive** (`raci_html_distribution.html`)
@@ -95,14 +99,28 @@ Villasheffer/
 
 ## 📝 Templates de contrats disponibles
 
-| Template | Description | Variables |
-|----------|-------------|-----------|
-| **Prestation de Services** | Contrat standard pour prestations | 16 variables |
-| **Maîtrise d'Œuvre** | Spécialisé construction/rénovation | 18 variables |
+| Template | Description | Variables clés |
+|----------|-------------|----------------|
+| **Prestation de Services** | Contrat standard pour prestations | Nom, adresse, objet, montant, date |
+| **NDA Confidentialité** | Accord de confidentialité bilatéral | Parties, projet confidentiel |
+| **Contrat de Travail** | CDI/CDD standard | Entreprise, employé, poste |
 
 ## 🔧 Fonctionnalités techniques
 
 ### Éditeur de Contrats avec IA
+
+**🎨 Interface moderne (v3.0) :**
+- ✅ Design professionnel inspiré des meilleurs outils SaaS
+- ✅ Sidebar collapsible avec navigation intuitive
+- ✅ Panel IA dédié pour l'extraction de variables
+- ✅ Topbar avec actions rapides
+- ✅ Thème sombre/clair (toggle instantané)
+- ✅ Animations et transitions fluides
+- ✅ Toast notifications au lieu d'alertes
+- ✅ Responsive design (mobile, tablette, desktop)
+- ✅ Icônes Font Awesome 6.4.0
+- ✅ Variables CSS pour personnalisation facile
+
 **🤖 Extraction IA de variables :**
 - ✅ Upload multi-formats (PDF, TXT, DOCX, images)
 - ✅ Extraction intelligente via patterns regex avancés
@@ -114,18 +132,18 @@ Villasheffer/
   - 🏢 Numéros SIRET
   - 📧 Emails
 - ✅ Système de confiance (haute/moyenne/faible)
-- ✅ Interface de validation et correction
+- ✅ Interface de validation et correction inline
 - ✅ Mapping automatique vers variables du template
 - 🔒 **Traitement 100% local** (PDF.js pour l'extraction)
 
-**Éditeur classique :**
-- ✅ Éditeur WYSIWYG intégré
+**✍️ Éditeur WYSIWYG :**
+- ✅ Éditeur riche avec toolbar moderne
 - ✅ Système de variables dynamiques
-- ✅ Formatage de texte (gras, italique, souligné)
+- ✅ Formatage de texte (gras, italique, souligné, alignement)
 - ✅ Insertion de clauses juridiques
-- ✅ Sauvegarde locale (LocalStorage)
+- ✅ Sauvegarde automatique (toutes les 30 secondes)
+- ✅ Indicateur de statut en temps réel
 - ✅ Export PDF via impression
-- ✅ Compteur de mots en temps réel
 - ✅ Templates personnalisables
 
 ### Matrice RACI
@@ -170,9 +188,22 @@ Les templates personnalisés sont sauvegardés localement dans le navigateur. Po
 
 ## 🔄 Versions
 
-**Version actuelle** : 2.0
+**Version actuelle** : 3.0
 
 **Changelog :**
+- v3.0 (Nov 2025) : **Interface Moderne & UX Premium** 🎨
+  - Design professionnel inspiré de PandaDoc, Notion, Linear
+  - Mode sombre/clair avec toggle instantané
+  - Sidebar collapsible avec navigation améliorée
+  - Panel IA dédié pour l'extraction de variables
+  - Toast notifications modernes
+  - Sauvegarde automatique (toutes les 30 secondes)
+  - 3 templates (ajout NDA et Contrat de Travail)
+  - Animations et transitions fluides
+  - Icônes Font Awesome 6.4.0
+  - Responsive design optimisé
+  - Variables CSS pour thèmes personnalisables
+
 - v2.0 (Nov 2025) : **Extraction IA de Variables** 🤖
   - Upload de documents (PDF, DOCX, TXT, images)
   - Extraction automatique intelligente des variables

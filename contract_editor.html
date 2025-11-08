@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Éditeur Automatique de Contrats Juridiques - IA</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+    <title>ContractAI Pro - Éditeur Intelligent de Contrats</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* Reset & Variables */
         * {
             margin: 0;
             padding: 0;
@@ -13,554 +15,744 @@
         }
 
         :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --secondary: #7c3aed;
+            /* Light theme */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #94a3b8;
+            --border-color: #e2e8f0;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
             --success: #10b981;
-            --danger: #ef4444;
             --warning: #f59e0b;
-            --info: #3b82f6;
-            --dark: #1f2937;
-            --light: #f9fafb;
-            --border: #e5e7eb;
+            --danger: #ef4444;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #64748b;
+            --border-color: #334155;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
         }
 
         body {
-            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
             line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        .app-container {
-            max-width: 1800px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        /* Layout */
+        .app {
+            display: flex;
+            height: 100vh;
             overflow: hidden;
-            animation: fadeIn 0.5s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Header */
-        .header {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-            color: white;
-            padding: 30px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .header-left h1 {
-            font-size: 2em;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .header-left p {
-            opacity: 0.9;
-            font-size: 0.95em;
-        }
-
-        .header-right {
-            display: flex;
-            gap: 15px;
-        }
-
-        /* Main Layout */
-        .main-layout {
-            display: grid;
-            grid-template-columns: 300px 1fr;
-            min-height: calc(100vh - 200px);
         }
 
         /* Sidebar */
         .sidebar {
-            background: var(--light);
-            border-right: 2px solid var(--border);
-            padding: 25px;
-            overflow-y: auto;
-        }
-
-        .sidebar h2 {
-            font-size: 1.1em;
-            margin-bottom: 15px;
-            color: var(--dark);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .template-list {
-            list-style: none;
-        }
-
-        .template-item {
-            padding: 15px;
-            margin-bottom: 10px;
-            background: white;
-            border: 2px solid var(--border);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .template-item:hover {
-            border-color: var(--primary);
-            transform: translateX(5px);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-        }
-
-        .template-item.active {
-            border-color: var(--primary);
-            background: #eff6ff;
-        }
-
-        .template-item h3 {
-            font-size: 0.95em;
-            color: var(--dark);
-            margin-bottom: 5px;
-        }
-
-        .template-item p {
-            font-size: 0.8em;
-            color: #6b7280;
-        }
-
-        /* Editor Area */
-        .editor-area {
-            padding: 30px;
+            width: 280px;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
-            gap: 25px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
         }
 
-        /* AI Upload Section */
-        .ai-upload-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 12px;
-            padding: 25px;
+        .sidebar.collapsed {
+            width: 64px;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .logo-text {
+            display: none;
+        }
+
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .toggle-sidebar:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            padding: 0 12px;
+        }
+
+        .sidebar.collapsed .nav-section-title {
+            display: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--accent);
             color: white;
         }
 
-        .ai-upload-section h3 {
-            font-size: 1.2em;
-            margin-bottom: 15px;
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar.collapsed .nav-item span {
+            display: none;
+        }
+
+        .template-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .template-item:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .template-item.active {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .template-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--bg-tertiary);
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
         }
 
-        .upload-area {
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px dashed rgba(255, 255, 255, 0.5);
+        .template-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .template-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .template-desc {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            line-height: 1.4;
+        }
+
+        .sidebar.collapsed .template-info {
+            display: none;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .topbar {
+            height: 64px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            gap: 16px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .document-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-icon {
+            padding: 8px;
+            width: 36px;
+            height: 36px;
+            justify-content: center;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: var(--bg-tertiary);
             border-radius: 12px;
-            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] .theme-toggle {
+            background: var(--accent);
+        }
+
+        [data-theme="dark"] .theme-toggle::before {
+            transform: translateX(24px);
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* AI Panel */
+        .ai-panel {
+            width: 360px;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .ai-panel-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ai-panel-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .ai-panel-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .ai-panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 32px 20px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.3s;
+            background: var(--bg-secondary);
         }
 
-        .upload-area:hover {
-            background: rgba(255, 255, 255, 0.2);
-            border-color: white;
+        .upload-zone:hover {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
         }
 
-        .upload-area.dragover {
-            background: rgba(255, 255, 255, 0.3);
-            border-color: white;
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.1);
             transform: scale(1.02);
         }
 
         .upload-icon {
-            font-size: 3em;
-            margin-bottom: 15px;
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            color: var(--text-tertiary);
         }
 
         .upload-text {
-            font-size: 1.1em;
-            margin-bottom: 10px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
         }
 
         .upload-hint {
-            font-size: 0.9em;
-            opacity: 0.8;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
         }
 
-        #fileInput {
-            display: none;
+        /* Extracted Variables */
+        .extracted-vars {
+            margin-top: 24px;
         }
 
-        /* Extraction Results */
-        .extraction-results {
-            background: #f0fdf4;
-            border: 2px solid #10b981;
-            border-radius: 12px;
-            padding: 20px;
-            display: none;
+        .extracted-var-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
         }
 
-        .extraction-results.active {
-            display: block;
+        .extracted-var-item:hover {
+            border-color: var(--accent);
         }
 
-        .extraction-header {
+        .extracted-var-header {
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .extraction-header h3 {
-            color: #065f46;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .extraction-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 15px;
-        }
-
-        .extracted-item {
-            background: white;
-            border: 2px solid #d1fae5;
-            border-radius: 8px;
-            padding: 15px;
-        }
-
-        .extracted-item.confirmed {
-            border-color: #10b981;
-            background: #d1fae5;
-        }
-
-        .extracted-label {
-            font-size: 0.85em;
-            font-weight: 600;
-            color: #065f46;
             margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
         }
 
-        .extracted-value {
-            font-size: 0.95em;
-            color: var(--dark);
-            padding: 8px 12px;
-            background: #f9fafb;
-            border-radius: 6px;
-            border: 1px solid #e5e7eb;
-        }
-
-        .extracted-value input {
-            width: 100%;
-            border: none;
-            background: transparent;
-            font-size: 0.95em;
-            padding: 0;
+        .extracted-var-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         .confidence-badge {
-            display: inline-block;
+            font-size: 0.7rem;
             padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.75em;
+            border-radius: 4px;
             font-weight: 600;
         }
 
         .confidence-high {
-            background: #d1fae5;
-            color: #065f46;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
         }
 
         .confidence-medium {
-            background: #fef3c7;
-            color: #92400e;
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
         }
 
         .confidence-low {
-            background: #fee2e2;
-            color: #991b1b;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
         }
 
-        .toolbar {
-            background: white;
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
+        .extracted-var-value {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .extracted-var-value:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Editor */
+        .editor-container {
+            flex: 1;
             display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .editor-toolbar {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            display: flex;
             align-items: center;
+            gap: 4px;
         }
 
         .toolbar-group {
             display: flex;
-            gap: 10px;
-            align-items: center;
-            padding-right: 15px;
-            border-right: 2px solid var(--border);
+            gap: 2px;
+            padding-right: 12px;
+            margin-right: 12px;
+            border-right: 1px solid var(--border-color);
         }
 
         .toolbar-group:last-child {
             border-right: none;
         }
 
-        /* Variables Panel */
-        .variables-panel {
-            background: #fef3c7;
-            border: 2px solid #fbbf24;
-            border-radius: 12px;
-            padding: 20px;
-        }
-
-        .variables-panel h3 {
-            font-size: 1em;
-            margin-bottom: 15px;
-            color: var(--dark);
+        .toolbar-btn {
+            width: 32px;
+            height: 32px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
         }
 
-        .variables-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 15px;
+        .toolbar-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
         }
 
-        .variable-field {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .variable-field label {
-            font-size: 0.85em;
-            font-weight: 600;
-            color: var(--dark);
-        }
-
-        .variable-field input,
-        .variable-field textarea,
-        .variable-field select {
-            padding: 10px 12px;
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.9em;
-            transition: all 0.3s ease;
-        }
-
-        .variable-field input:focus,
-        .variable-field textarea:focus,
-        .variable-field select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        /* Editor */
-        .editor-container {
-            background: white;
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            padding: 0;
-            overflow: hidden;
-        }
-
-        .editor-header {
-            background: var(--light);
-            padding: 15px 20px;
-            border-bottom: 2px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .editor-header h3 {
-            font-size: 1.1em;
-            color: var(--dark);
+        .toolbar-btn.active {
+            background: var(--accent);
+            color: white;
         }
 
         .editor-content {
-            padding: 40px;
-            min-height: 600px;
-            background: white;
+            flex: 1;
+            padding: 48px 64px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+        }
+
+        .document {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-primary);
+            min-height: 1000px;
             font-family: 'Times New Roman', serif;
             font-size: 12pt;
             line-height: 1.8;
         }
 
-        .editor-content:focus {
-            outline: none;
-        }
-
-        .editor-content h1 {
+        .document h1 {
             text-align: center;
             font-size: 18pt;
             margin-bottom: 30px;
             text-transform: uppercase;
         }
 
-        .editor-content h2 {
+        .document h2 {
             font-size: 14pt;
             margin-top: 25px;
             margin-bottom: 15px;
         }
 
-        .editor-content p {
+        .document p {
             margin-bottom: 15px;
             text-align: justify;
         }
 
-        .editor-content .variable {
-            background: #fef3c7;
+        .document .variable {
+            background: rgba(59, 130, 246, 0.1);
             padding: 2px 6px;
             border-radius: 4px;
-            color: #92400e;
+            color: var(--accent);
             font-weight: 600;
-            border: 1px dashed #fbbf24;
+            border: 1px dashed var(--accent);
         }
 
-        .editor-content .clause {
-            margin: 20px 0;
-            padding-left: 30px;
-        }
-
-        .editor-content .signature-block {
-            margin-top: 50px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 40px;
-        }
-
-        .editor-content .signature-section {
-            text-align: center;
-        }
-
-        /* Buttons */
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 0.9em;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            text-decoration: none;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
-        }
-
-        .btn-secondary {
-            background: white;
-            color: var(--primary);
-            border: 2px solid var(--primary);
-        }
-
-        .btn-secondary:hover {
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn-success {
-            background: var(--success);
-            color: white;
-        }
-
-        .btn-success:hover {
-            background: #059669;
-        }
-
-        .btn-warning {
-            background: var(--warning);
-            color: white;
-        }
-
-        .btn-sm {
-            padding: 6px 12px;
-            font-size: 0.85em;
-        }
-
-        /* Processing Indicator */
-        .processing-overlay {
+        /* Loading */
+        .loading-overlay {
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 9999;
         }
 
-        .processing-overlay.active {
+        .loading-overlay.active {
             display: flex;
         }
 
-        .processing-content {
-            background: white;
-            padding: 40px;
-            border-radius: 16px;
+        .loading-content {
+            background: var(--bg-primary);
+            padding: 32px;
+            border-radius: var(--radius-xl);
             text-align: center;
-            max-width: 400px;
+            box-shadow: var(--shadow-xl);
+            min-width: 300px;
         }
 
         .spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid #e5e7eb;
-            border-top-color: var(--primary);
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--accent);
             border-radius: 50%;
             animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
+            margin: 0 auto 16px;
         }
 
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
-        .processing-text {
-            font-size: 1.1em;
-            color: var(--dark);
+        .loading-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            min-width: 300px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            align-items: start;
+            gap: 12px;
+            z-index: 9999;
+            animation: slideInUp 0.3s ease;
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast.success .toast-icon {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .toast.error .toast-icon {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .toast.info .toast-icon {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
             font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 4px;
+        }
+
+        .toast-message {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
         }
 
         /* Modal */
         .modal {
-            display: none;
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 1000;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
             align-items: center;
             justify-content: center;
+            z-index: 1000;
+            padding: 20px;
         }
 
         .modal.active {
@@ -568,324 +760,360 @@
         }
 
         .modal-content {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
             max-width: 600px;
-            width: 90%;
+            width: 100%;
             max-height: 80vh;
             overflow-y: auto;
-            animation: slideUp 0.3s ease;
+            box-shadow: var(--shadow-xl);
+            animation: scaleIn 0.3s ease;
         }
 
-        @keyframes slideUp {
-            from { transform: translateY(50px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
         }
 
         .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            justify-content: space-between;
         }
 
-        .modal-header h2 {
-            font-size: 1.5em;
-            color: var(--dark);
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
         }
 
-        .close-modal {
+        .modal-close {
             background: none;
             border: none;
-            font-size: 1.5em;
+            color: var(--text-tertiary);
             cursor: pointer;
-            color: #6b7280;
+            font-size: 1.5rem;
+            padding: 4px;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
         }
 
         .form-group {
             margin-bottom: 20px;
         }
 
-        .form-group label {
+        .form-label {
             display: block;
+            font-size: 0.875rem;
             font-weight: 600;
             margin-bottom: 8px;
-            color: var(--dark);
+            color: var(--text-primary);
         }
 
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
+        .form-input,
+        .form-select,
+        .form-textarea {
             width: 100%;
-            padding: 12px;
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.95em;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: all 0.2s;
         }
 
-        .form-group textarea {
-            min-height: 150px;
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-textarea {
             resize: vertical;
+            min-height: 100px;
         }
-
-        /* Notifications */
-        .notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 25px;
-            border-radius: 10px;
-            color: white;
-            font-weight: 600;
-            z-index: 2000;
-            animation: slideIn 0.3s ease;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-
-        @keyframes slideIn {
-            from { transform: translateX(400px); }
-            to { transform: translateX(0); }
-        }
-
-        .notification.success { background: var(--success); }
-        .notification.error { background: var(--danger); }
-        .notification.info { background: var(--info); }
 
         /* Responsive */
         @media (max-width: 1024px) {
-            .main-layout {
-                grid-template-columns: 1fr;
+            .ai-panel {
+                position: fixed;
+                left: 0;
+                top: 64px;
+                bottom: 0;
+                z-index: 90;
+                transform: translateX(-100%);
+                transition: transform 0.3s;
             }
 
-            .sidebar {
-                border-right: none;
-                border-bottom: 2px solid var(--border);
-            }
-
-            .variables-grid,
-            .extraction-grid {
-                grid-template-columns: 1fr;
+            .ai-panel.open {
+                transform: translateX(0);
             }
         }
 
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                z-index: 100;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .editor-content {
+                padding: 24px 16px;
+            }
+        }
+
+        /* Print */
         @media print {
-            body {
-                background: white;
-                padding: 0;
-            }
-
-            .app-container {
-                box-shadow: none;
-            }
-
-            .header, .sidebar, .toolbar, .variables-panel, .editor-header, .ai-upload-section, .extraction-results {
+            .sidebar,
+            .topbar,
+            .ai-panel,
+            .editor-toolbar {
                 display: none !important;
-            }
-
-            .main-layout {
-                display: block;
             }
 
             .editor-content {
                 padding: 0;
-                font-size: 12pt;
             }
+
+            .document {
+                box-shadow: none;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-tertiary);
         }
     </style>
 </head>
 <body>
-    <div class="app-container">
-        <!-- Header -->
-        <div class="header">
-            <div class="header-left">
-                <h1>🤖 Éditeur de Contrats - IA</h1>
-                <p>Upload vos documents, extraction automatique des variables</p>
-            </div>
-            <div class="header-right">
-                <button class="btn btn-success" onclick="generatePDF()">
-                    📥 Exporter PDF
-                </button>
-                <button class="btn btn-warning" onclick="saveTemplate()">
-                    💾 Sauvegarder
-                </button>
-                <button class="btn btn-secondary" onclick="openNewTemplateModal()">
-                    ➕ Nouveau Template
-                </button>
-            </div>
-        </div>
-
-        <!-- Main Layout -->
-        <div class="main-layout">
-            <!-- Sidebar -->
-            <div class="sidebar">
-                <h2>📚 Templates disponibles</h2>
-                <ul class="template-list" id="templateList"></ul>
-
-                <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="openNewTemplateModal()">
-                    ➕ Créer un nouveau template
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span>⚡</span>
+                    <span class="logo-text">ContractAI Pro</span>
+                </div>
+                <button class="toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
                 </button>
             </div>
 
-            <!-- Editor Area -->
-            <div class="editor-area">
-                <!-- AI Upload Section -->
-                <div class="ai-upload-section">
-                    <h3>🤖 Extraction Intelligente de Variables</h3>
-                    <p style="margin-bottom: 15px; opacity: 0.9;">Uploadez un document (PDF, DOCX, TXT, Image) et l'IA extraira automatiquement les informations pertinentes</p>
-
-                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
-                        <div class="upload-icon">📄</div>
-                        <div class="upload-text">Glissez-déposez votre document ici</div>
-                        <div class="upload-hint">ou cliquez pour parcourir (PDF, DOCX, TXT, JPG, PNG)</div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Navigation</div>
+                    <div class="nav-item active" onclick="showView('editor')">
+                        <i class="fas fa-file-contract"></i>
+                        <span>Éditeur</span>
                     </div>
-                    <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png" onchange="handleFileUpload(event)">
-                </div>
-
-                <!-- Extraction Results -->
-                <div class="extraction-results" id="extractionResults">
-                    <div class="extraction-header">
-                        <h3>✨ Variables extraites automatiquement</h3>
-                        <button class="btn btn-success btn-sm" onclick="applyExtractedVariables()">
-                            ✅ Appliquer au contrat
-                        </button>
+                    <div class="nav-item" onclick="showView('templates')">
+                        <i class="fas fa-layer-group"></i>
+                        <span>Templates</span>
                     </div>
-                    <div class="extraction-grid" id="extractionGrid"></div>
-                </div>
-
-                <!-- Toolbar -->
-                <div class="toolbar">
-                    <div class="toolbar-group">
-                        <button class="btn btn-sm btn-secondary" onclick="formatText('bold')">
-                            <strong>B</strong>
-                        </button>
-                        <button class="btn btn-sm btn-secondary" onclick="formatText('italic')">
-                            <em>I</em>
-                        </button>
-                        <button class="btn btn-sm btn-secondary" onclick="formatText('underline')">
-                            <u>U</u>
-                        </button>
+                    <div class="nav-item" onclick="showView('history')">
+                        <i class="fas fa-history"></i>
+                        <span>Historique</span>
                     </div>
-
-                    <div class="toolbar-group">
-                        <button class="btn btn-sm btn-secondary" onclick="insertVariable()">
-                            🏷️ Insérer variable
-                        </button>
-                        <button class="btn btn-sm btn-secondary" onclick="insertClause()">
-                            📋 Insérer clause
-                        </button>
-                    </div>
-
-                    <div class="toolbar-group">
-                        <button class="btn btn-sm btn-success" onclick="fillVariables()">
-                            ✨ Remplir automatiquement
-                        </button>
-                        <button class="btn btn-sm btn-warning" onclick="clearEditor()">
-                            🗑️ Effacer
-                        </button>
+                    <div class="nav-item" onclick="showView('analytics')">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Analytics</span>
                     </div>
                 </div>
 
-                <!-- Variables Panel -->
-                <div class="variables-panel" id="variablesPanel" style="display: none;">
-                    <h3>⚙️ Variables du contrat</h3>
-                    <div class="variables-grid" id="variablesGrid"></div>
-                    <button class="btn btn-primary" style="margin-top: 15px;" onclick="applyVariables()">
-                        ✅ Appliquer les variables
+                <div class="nav-section">
+                    <div class="nav-section-title">Templates</div>
+                    <div id="templatesList"></div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 class="document-title" id="documentTitle">Nouveau document</h1>
+                    <div class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span>Sauvegardé</span>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button class="btn btn-ghost btn-icon" title="Aide">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                    <div class="theme-toggle" onclick="toggleTheme()"></div>
+                    <button class="btn btn-secondary" onclick="generatePDF()">
+                        <i class="fas fa-download"></i>
+                        <span>Export PDF</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="applyExtractedVariables()">
+                        <i class="fas fa-check"></i>
+                        <span>Appliquer</span>
                     </button>
                 </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content">
+                <!-- AI Panel -->
+                <aside class="ai-panel" id="aiPanel">
+                    <div class="ai-panel-header">
+                        <h2 class="ai-panel-title">🤖 Assistant IA</h2>
+                        <p class="ai-panel-subtitle">Extraction intelligente de variables</p>
+                    </div>
+
+                    <div class="ai-panel-body">
+                        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                            <div class="upload-icon">📄</div>
+                            <div class="upload-text">Glissez-déposez un document</div>
+                            <div class="upload-hint">PDF, DOCX, TXT, Image - Max 10MB</div>
+                        </div>
+                        <input type="file" id="fileInput" style="display: none;" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png" onchange="handleFileUpload(event)">
+
+                        <div class="extracted-vars" id="extractedVars"></div>
+                    </div>
+                </aside>
 
                 <!-- Editor -->
                 <div class="editor-container">
-                    <div class="editor-header">
-                        <h3 id="currentTemplateName">Nouveau document</h3>
-                        <div>
-                            <span id="wordCount" style="color: #6b7280; font-size: 0.9em;">0 mots</span>
+                    <div class="editor-toolbar">
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="formatText('bold')" title="Gras">
+                                <i class="fas fa-bold"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('italic')" title="Italique">
+                                <i class="fas fa-italic"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('underline')" title="Souligné">
+                                <i class="fas fa-underline"></i>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="formatText('justifyLeft')" title="Aligner à gauche">
+                                <i class="fas fa-align-left"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('justifyCenter')" title="Centrer">
+                                <i class="fas fa-align-center"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('justifyRight')" title="Aligner à droite">
+                                <i class="fas fa-align-right"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="formatText('justifyFull')" title="Justifier">
+                                <i class="fas fa-align-justify"></i>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" onclick="insertVariable()" title="Insérer variable">
+                                <i class="fas fa-tag"></i>
+                            </button>
+                            <button class="toolbar-btn" onclick="insertClause()" title="Insérer clause">
+                                <i class="fas fa-list"></i>
+                            </button>
                         </div>
                     </div>
-                    <div class="editor-content" id="editor" contenteditable="true">
-                        <h1>Sélectionnez un template ou créez-en un nouveau</h1>
-                        <p>Utilisez la barre latérale pour choisir un template de contrat prédéfini, ou créez votre propre template personnalisé.</p>
-                        <p><strong>Nouveau !</strong> Uploadez un document existant (contrat, facture, CV, etc.) et l'IA extraira automatiquement les variables comme les noms, dates, montants, adresses, etc.</p>
+
+                    <div class="editor-content" id="editorContent">
+                        <div class="document" id="editor" contenteditable="true">
+                            <h1>Bienvenue dans ContractAI Pro</h1>
+                            <p>Sélectionnez un template dans la barre latérale ou uploadez un document pour extraire automatiquement les variables.</p>
+                            <p><strong>Fonctionnalités :</strong></p>
+                            <ul>
+                                <li>Extraction IA intelligente</li>
+                                <li>Mode sombre/clair</li>
+                                <li>Sauvegarde automatique</li>
+                                <li>Export PDF professionnel</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </main>
     </div>
 
-    <!-- Processing Overlay -->
-    <div class="processing-overlay" id="processingOverlay">
-        <div class="processing-content">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
             <div class="spinner"></div>
-            <div class="processing-text" id="processingText">Analyse du document en cours...</div>
+            <div class="loading-text" id="loadingText">Analyse en cours...</div>
         </div>
     </div>
 
-    <!-- New Template Modal -->
-    <div class="modal" id="newTemplateModal">
+    <!-- Modals -->
+    <div class="modal" id="variableModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Créer un nouveau template</h2>
-                <button class="close-modal" onclick="closeModal('newTemplateModal')">×</button>
+                <h3 class="modal-title">Insérer une variable</h3>
+                <button class="modal-close" onclick="closeModal('variableModal')">&times;</button>
             </div>
-            <form onsubmit="createNewTemplate(event)">
-                <div class="form-group">
-                    <label>Nom du template</label>
-                    <input type="text" id="templateName" required placeholder="Ex: Contrat de prestation de services">
-                </div>
-                <div class="form-group">
-                    <label>Description</label>
-                    <textarea id="templateDescription" required placeholder="Décrivez brièvement ce template..."></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Catégorie</label>
-                    <select id="templateCategory" required>
-                        <option value="">Choisir une catégorie</option>
-                        <option value="commercial">Commercial</option>
-                        <option value="travail">Droit du travail</option>
-                        <option value="immobilier">Immobilier</option>
-                        <option value="construction">Construction</option>
-                        <option value="services">Prestations de services</option>
-                        <option value="autre">Autre</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">
-                    ✅ Créer le template
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Insert Variable Modal -->
-    <div class="modal" id="insertVariableModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Insérer une variable</h2>
-                <button class="close-modal" onclick="closeModal('insertVariableModal')">×</button>
+            <div class="modal-body">
+                <form onsubmit="confirmInsertVariable(event)">
+                    <div class="form-group">
+                        <label class="form-label">Nom de la variable</label>
+                        <input type="text" class="form-input" id="variableName" required placeholder="ex: nom_client">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Label</label>
+                        <input type="text" class="form-input" id="variableLabel" required placeholder="ex: Nom du client">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" id="variableType" required>
+                            <option value="text">Texte</option>
+                            <option value="date">Date</option>
+                            <option value="number">Nombre</option>
+                            <option value="email">Email</option>
+                            <option value="textarea">Texte long</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-check"></i>
+                        Insérer
+                    </button>
+                </form>
             </div>
-            <form onsubmit="confirmInsertVariable(event)">
-                <div class="form-group">
-                    <label>Nom de la variable</label>
-                    <input type="text" id="variableName" required placeholder="Ex: nom_client">
-                </div>
-                <div class="form-group">
-                    <label>Label (texte affiché)</label>
-                    <input type="text" id="variableLabel" required placeholder="Ex: Nom du client">
-                </div>
-                <div class="form-group">
-                    <label>Type de variable</label>
-                    <select id="variableType" required>
-                        <option value="text">Texte</option>
-                        <option value="date">Date</option>
-                        <option value="number">Nombre</option>
-                        <option value="email">Email</option>
-                        <option value="textarea">Texte long</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">
-                    ✅ Insérer
-                </button>
-            </form>
         </div>
     </div>
 
@@ -896,119 +1124,125 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        // Data Storage (same templates as before)
-        let templates = [
+        // State
+        let currentTemplate = null;
+        let extractedData = {};
+        let autosaveInterval = null;
+
+        // Templates Data
+        const templates = [
             {
                 id: 'template-1',
-                name: 'Contrat de Prestation de Services',
+                name: 'Contrat de Prestation',
+                icon: '📄',
                 description: 'Contrat standard pour prestations de services',
                 category: 'services',
                 content: `<h1>CONTRAT DE PRESTATION DE SERVICES</h1>
 
 <h2>Article 1 - Les Parties</h2>
 <p>Entre les soussignés :</p>
-<p><strong>Le Prestataire :</strong> <span class="variable" data-var="prestataire_nom">{{prestataire_nom}}</span>, <span class="variable" data-var="prestataire_statut">{{prestataire_statut}}</span>, immatriculée au RCS de <span class="variable" data-var="prestataire_ville">{{prestataire_ville}}</span> sous le numéro <span class="variable" data-var="prestataire_siret">{{prestataire_siret}}</span>, dont le siège social est situé <span class="variable" data-var="prestataire_adresse">{{prestataire_adresse}}</span>.</p>
+<p><strong>Le Prestataire :</strong> <span class="variable" data-var="prestataire_nom">{{prestataire_nom}}</span>, domicilié à <span class="variable" data-var="prestataire_adresse">{{prestataire_adresse}}</span>.</p>
+<p><strong>Le Client :</strong> <span class="variable" data-var="client_nom">{{client_nom}}</span>, domicilié à <span class="variable" data-var="client_adresse">{{client_adresse}}</span>.</p>
 
-<p><strong>Le Client :</strong> <span class="variable" data-var="client_nom">{{client_nom}}</span>, domicilié(e) à <span class="variable" data-var="client_adresse">{{client_adresse}}</span>.</p>
+<h2>Article 2 - Objet</h2>
+<p>Le présent contrat a pour objet : <span class="variable" data-var="objet">{{objet}}</span>.</p>
 
-<h2>Article 2 - Objet du contrat</h2>
-<p>Le présent contrat a pour objet de définir les conditions dans lesquelles le Prestataire s'engage à fournir au Client les services suivants : <span class="variable" data-var="services_description">{{services_description}}</span>.</p>
+<h2>Article 3 - Prix</h2>
+<p>Le prix est fixé à <span class="variable" data-var="montant">{{montant}}</span> euros TTC.</p>
 
-<h2>Article 3 - Durée</h2>
-<p>Le présent contrat est conclu pour une durée de <span class="variable" data-var="duree_contrat">{{duree_contrat}}</span>, à compter du <span class="variable" data-var="date_debut">{{date_debut}}</span> et prendra fin le <span class="variable" data-var="date_fin">{{date_fin}}</span>.</p>
+<p style="margin-top: 50px;"><strong>Fait à</strong> <span class="variable" data-var="lieu">{{lieu}}</span>, <strong>le</strong> <span class="variable" data-var="date">{{date}}</span></p>`
+            },
+            {
+                id: 'template-2',
+                name: 'NDA Confidentielité',
+                icon: '🔒',
+                description: 'Accord de confidentialité bilatéral',
+                category: 'legal',
+                content: `<h1>ACCORD DE CONFIDENTIALITÉ</h1>
 
-<h2>Article 4 - Prix et modalités de paiement</h2>
-<p>Le prix des prestations est fixé à <span class="variable" data-var="montant_total">{{montant_total}}</span> euros TTC.</p>
-<p>Le paiement sera effectué selon les modalités suivantes : <span class="variable" data-var="modalites_paiement">{{modalites_paiement}}</span>.</p>
+<h2>Article 1 - Parties</h2>
+<p>Entre <span class="variable" data-var="partie1">{{partie1}}</span> et <span class="variable" data-var="partie2">{{partie2}}</span>.</p>
 
-<h2>Article 5 - Obligations du Prestataire</h2>
-<div class="clause">
-    <p>Le Prestataire s'engage à :</p>
-    <p>- Exécuter les prestations avec tout le soin et la diligence requis ;</p>
-    <p>- Respecter les délais convenus ;</p>
-    <p>- Informer le Client de tout événement susceptible de retarder l'exécution des prestations.</p>
-</div>
+<h2>Article 2 - Objet</h2>
+<p>Les parties s'engagent à préserver la confidentialité des informations échangées dans le cadre de : <span class="variable" data-var="projet">{{projet}}</span>.</p>`
+            },
+            {
+                id: 'template-3',
+                name: 'Contrat de Travail',
+                icon: '💼',
+                description: 'CDI/CDD standard',
+                category: 'hr',
+                content: `<h1>CONTRAT DE TRAVAIL</h1>
 
-<h2>Article 6 - Obligations du Client</h2>
-<div class="clause">
-    <p>Le Client s'engage à :</p>
-    <p>- Fournir au Prestataire toutes les informations nécessaires à la bonne exécution des prestations ;</p>
-    <p>- Régler les factures dans les délais convenus.</p>
-</div>
-
-<p style="margin-top: 50px;"><strong>Fait en deux exemplaires originaux,</strong></p>
-<p>À <span class="variable" data-var="lieu_signature">{{lieu_signature}}</span>, le <span class="variable" data-var="date_signature">{{date_signature}}</span></p>
-
-<div class="signature-block">
-    <div class="signature-section">
-        <p><strong>Le Prestataire</strong></p>
-        <p style="margin-top: 60px;">Signature</p>
-    </div>
-    <div class="signature-section">
-        <p><strong>Le Client</strong></p>
-        <p style="margin-top: 60px;">Signature</p>
-    </div>
-</div>`,
-                variables: {
-                    prestataire_nom: { label: 'Nom du prestataire', type: 'text', value: '' },
-                    prestataire_statut: { label: 'Statut juridique', type: 'text', value: '' },
-                    prestataire_ville: { label: 'Ville RCS', type: 'text', value: '' },
-                    prestataire_siret: { label: 'Numéro SIRET', type: 'text', value: '' },
-                    prestataire_adresse: { label: 'Adresse prestataire', type: 'textarea', value: '' },
-                    client_nom: { label: 'Nom du client', type: 'text', value: '' },
-                    client_adresse: { label: 'Adresse client', type: 'textarea', value: '' },
-                    services_description: { label: 'Description des services', type: 'textarea', value: '' },
-                    duree_contrat: { label: 'Durée du contrat', type: 'text', value: '' },
-                    date_debut: { label: 'Date de début', type: 'date', value: '' },
-                    date_fin: { label: 'Date de fin', type: 'date', value: '' },
-                    montant_total: { label: 'Montant total (€)', type: 'number', value: '' },
-                    modalites_paiement: { label: 'Modalités de paiement', type: 'textarea', value: '' },
-                    preavis_resiliation: { label: 'Préavis de résiliation', type: 'text', value: '' },
-                    tribunal_competent: { label: 'Tribunal compétent', type: 'text', value: '' },
-                    lieu_signature: { label: 'Lieu de signature', type: 'text', value: '' },
-                    date_signature: { label: 'Date de signature', type: 'date', value: '' }
-                }
+<h2>Article 1 - Engagement</h2>
+<p>La société <span class="variable" data-var="entreprise">{{entreprise}}</span> engage <span class="variable" data-var="employe">{{employe}}</span> en qualité de <span class="variable" data-var="poste">{{poste}}</span>.</p>`
             }
         ];
-
-        let currentTemplate = null;
-        let customTemplates = [];
-        let extractedData = {};
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             loadTemplates();
-            setupEditor();
             setupDragAndDrop();
-            loadFromLocalStorage();
+            setupAutosave();
+            loadTheme();
         });
 
-        // Drag and Drop
+        // Load templates
+        function loadTemplates() {
+            const templatesList = document.getElementById('templatesList');
+            templatesList.innerHTML = templates.map(t => `
+                <div class="template-item" onclick="loadTemplate('${t.id}')">
+                    <div class="template-icon">${t.icon}</div>
+                    <div class="template-info">
+                        <div class="template-name">${t.name}</div>
+                        <div class="template-desc">${t.description}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load template
+        function loadTemplate(id) {
+            const template = templates.find(t => t.id === id);
+            if (!template) return;
+
+            currentTemplate = template;
+            document.getElementById('editor').innerHTML = template.content;
+            document.getElementById('documentTitle').textContent = template.name;
+
+            // Highlight active
+            document.querySelectorAll('.template-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.template-item').classList.add('active');
+
+            showToast('success', 'Template chargé', `${template.name} est prêt`);
+        }
+
+        // Drag & Drop
         function setupDragAndDrop() {
-            const uploadArea = document.getElementById('uploadArea');
+            const uploadZone = document.getElementById('uploadZone');
 
             ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-                uploadArea.addEventListener(eventName, preventDefaults, false);
+                uploadZone.addEventListener(eventName, e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }, false);
             });
 
-            function preventDefaults(e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-
             ['dragenter', 'dragover'].forEach(eventName => {
-                uploadArea.addEventListener(eventName, () => {
-                    uploadArea.classList.add('dragover');
+                uploadZone.addEventListener(eventName, () => {
+                    uploadZone.classList.add('dragover');
                 }, false);
             });
 
             ['dragleave', 'drop'].forEach(eventName => {
-                uploadArea.addEventListener(eventName, () => {
-                    uploadArea.classList.remove('dragover');
+                uploadZone.addEventListener(eventName, () => {
+                    uploadZone.classList.remove('dragover');
                 }, false);
             });
 
-            uploadArea.addEventListener('drop', (e) => {
+            uploadZone.addEventListener('drop', e => {
                 const files = e.dataTransfer.files;
                 if (files.length > 0) {
                     handleFileUpload({ target: { files } });
@@ -1016,12 +1250,12 @@
             }, false);
         }
 
-        // File Upload Handler
+        // File Upload
         async function handleFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
 
-            showProcessing('Analyse du document en cours...');
+            showLoading('Analyse du document...');
 
             try {
                 let text = '';
@@ -1032,31 +1266,25 @@
                     text = await extractTextFromPDF(file);
                 } else if (fileType === 'text/plain' || fileName.endsWith('.txt')) {
                     text = await extractTextFromTXT(file);
-                } else if (fileType.startsWith('image/') || fileName.match(/\.(jpg|jpeg|png)$/)) {
-                    showNotification('Pour les images, nous extrayons le texte visible. Pour de meilleurs résultats, utilisez des documents texte.', 'info');
-                    text = await extractTextFromImage(file);
                 } else {
-                    throw new Error('Format de fichier non supporté');
+                    throw new Error('Format non supporté');
                 }
 
-                updateProcessing('Extraction des variables...');
-
-                // Extract variables using AI-like patterns
+                updateLoading('Extraction des variables...');
                 extractedData = extractVariablesFromText(text);
+                displayExtractedVariables(extractedData);
+                hideLoading();
 
-                displayExtractionResults(extractedData);
-                hideProcessing();
-
-                showNotification('Variables extraites avec succès ! Vérifiez et modifiez si nécessaire.', 'success');
+                showToast('success', 'Extraction réussie', `${Object.keys(extractedData).length} variables trouvées`);
 
             } catch (error) {
-                hideProcessing();
-                showNotification('Erreur lors de l\'analyse : ' + error.message, 'error');
+                hideLoading();
+                showToast('error', 'Erreur', error.message);
                 console.error(error);
             }
         }
 
-        // Extract text from PDF
+        // Extract PDF text
         async function extractTextFromPDF(file) {
             return new Promise((resolve, reject) => {
                 const fileReader = new FileReader();
@@ -1085,28 +1313,21 @@
             });
         }
 
-        // Extract text from TXT
+        // Extract TXT text
         function extractTextFromTXT(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
-                reader.onload = (e) => resolve(e.target.result);
+                reader.onload = e => resolve(e.target.result);
                 reader.onerror = reject;
                 reader.readAsText(file);
             });
         }
 
-        // Extract text from Image (basic version - would need OCR library for production)
-        async function extractTextFromImage(file) {
-            // For demonstration, we return a message
-            // In production, you would integrate Tesseract.js or similar OCR library
-            return "Image detectée - Pour extraire le texte d'une image, veuillez utiliser un service OCR externe ou convertir l'image en PDF avec texte.";
-        }
-
-        // AI-powered variable extraction
+        // AI Variable Extraction
         function extractVariablesFromText(text) {
             const extracted = {};
 
-            // Names patterns (French)
+            // Names
             const namePatterns = [
                 /(?:M\.|Mme|Mr|Madame|Monsieur)\s+([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+)*)/g,
                 /(?:nom|prénom|dénomination)\s*:?\s*([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+)*)/gi
@@ -1138,10 +1359,10 @@
             });
             dates = [...new Set(dates)];
 
-            // Amounts/Money
+            // Amounts
             const moneyPatterns = [
                 /(\d+(?:\s?\d{3})*(?:[.,]\d{2})?)\s*(?:€|euros?|EUR)/gi,
-                /(?:montant|prix|coût|somme|total|honoraires?)\s*:?\s*(\d+(?:\s?\d{3})*(?:[.,]\d{2})?)/gi
+                /(?:montant|prix|coût|somme|total)\s*:?\s*(\d+(?:\s?\d{3})*(?:[.,]\d{2})?)/gi
             ];
 
             let amounts = [];
@@ -1153,142 +1374,77 @@
             });
             amounts = [...new Set(amounts)];
 
-            // SIRET
-            const siretPattern = /\b(\d{3}\s?\d{3}\s?\d{3}\s?\d{5})\b/g;
-            const sirets = [...text.matchAll(siretPattern)].map(m => m[1]);
-
             // Addresses
-            const addressPattern = /\b(\d+(?:\s+\w+)*\s+(?:rue|avenue|boulevard|place|chemin|allée|impasse)[^,\n]+(?:\d{5})?[^,\n]*)/gi;
+            const addressPattern = /\b(\d+(?:\s+\w+)*\s+(?:rue|avenue|boulevard|place|chemin|allée)[^,\n]+(?:\d{5})?[^,\n]*)/gi;
             const addresses = [...text.matchAll(addressPattern)].map(m => m[1].trim());
 
             // Emails
             const emailPattern = /\b([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g;
             const emails = [...text.matchAll(emailPattern)].map(m => m[1]);
 
-            // Build extracted data with confidence scores
+            // Build result
             if (names.length > 0) {
                 extracted.client_nom = {
                     value: names[0],
                     confidence: 'high',
-                    label: 'Nom du client',
-                    alternatives: names.slice(1)
+                    label: 'Nom'
                 };
-                if (names.length > 1) {
-                    extracted.prestataire_nom = {
-                        value: names[1],
-                        confidence: 'medium',
-                        label: 'Nom du prestataire',
-                        alternatives: names.slice(2)
-                    };
-                }
             }
 
             if (dates.length > 0) {
-                extracted.date_signature = {
-                    value: convertDateFormat(dates[0]),
+                extracted.date = {
+                    value: dates[0],
                     confidence: 'high',
-                    label: 'Date de signature',
-                    alternatives: dates.slice(1).map(convertDateFormat)
+                    label: 'Date'
                 };
-                if (dates.length > 1) {
-                    extracted.date_debut = {
-                        value: convertDateFormat(dates[1]),
-                        confidence: 'medium',
-                        label: 'Date de début',
-                        alternatives: []
-                    };
-                }
             }
 
             if (amounts.length > 0) {
-                extracted.montant_total = {
+                extracted.montant = {
                     value: amounts[0],
                     confidence: 'high',
-                    label: 'Montant total',
-                    alternatives: amounts.slice(1)
-                };
-            }
-
-            if (sirets.length > 0) {
-                extracted.prestataire_siret = {
-                    value: sirets[0],
-                    confidence: 'high',
-                    label: 'Numéro SIRET',
-                    alternatives: sirets.slice(1)
+                    label: 'Montant'
                 };
             }
 
             if (addresses.length > 0) {
-                extracted.client_adresse = {
+                extracted.adresse = {
                     value: addresses[0],
                     confidence: 'medium',
-                    label: 'Adresse client',
-                    alternatives: addresses.slice(1)
+                    label: 'Adresse'
                 };
-                if (addresses.length > 1) {
-                    extracted.prestataire_adresse = {
-                        value: addresses[1],
-                        confidence: 'medium',
-                        label: 'Adresse prestataire',
-                        alternatives: []
-                    };
-                }
             }
 
             if (emails.length > 0) {
                 extracted.email = {
                     value: emails[0],
                     confidence: 'high',
-                    label: 'Email',
-                    alternatives: emails.slice(1)
+                    label: 'Email'
                 };
             }
 
             return extracted;
         }
 
-        // Convert date to ISO format
-        function convertDateFormat(dateStr) {
-            const parts = dateStr.match(/\d+/g);
-            if (!parts || parts.length < 3) return dateStr;
+        // Display extracted variables
+        function displayExtractedVariables(data) {
+            const container = document.getElementById('extractedVars');
 
-            let day, month, year;
-            if (parts[0].length === 4) {
-                [year, month, day] = parts;
-            } else {
-                [day, month, year] = parts;
-            }
-
-            return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-        }
-
-        // Display extraction results
-        function displayExtractionResults(data) {
-            const extractionResults = document.getElementById('extractionResults');
-            const extractionGrid = document.getElementById('extractionGrid');
-
-            extractionGrid.innerHTML = '';
-
-            Object.entries(data).forEach(([key, info]) => {
-                const item = document.createElement('div');
-                item.className = 'extracted-item';
-
-                const confidenceBadge = `<span class="confidence-badge confidence-${info.confidence}">${info.confidence === 'high' ? '✓ Haute' : info.confidence === 'medium' ? '~ Moyenne' : '? Faible'}</span>`;
-
-                item.innerHTML = `
-                    <div class="extracted-label">
-                        ${info.label}
-                        ${confidenceBadge}
+            container.innerHTML = Object.entries(data).map(([key, info]) => `
+                <div class="extracted-var-item">
+                    <div class="extracted-var-header">
+                        <span class="extracted-var-label">${info.label}</span>
+                        <span class="confidence-badge confidence-${info.confidence}">
+                            ${info.confidence === 'high' ? '✓ Haute' : '~ Moyenne'}
+                        </span>
                     </div>
-                    <div class="extracted-value">
-                        <input type="text" value="${info.value}" data-key="${key}" onchange="updateExtractedValue('${key}', this.value)">
-                    </div>
-                `;
-
-                extractionGrid.appendChild(item);
-            });
-
-            extractionResults.classList.add('active');
+                    <input type="text"
+                           class="extracted-var-value"
+                           value="${info.value}"
+                           data-key="${key}"
+                           onchange="updateExtractedValue('${key}', this.value)">
+                </div>
+            `).join('');
         }
 
         // Update extracted value
@@ -1298,177 +1454,22 @@
             }
         }
 
-        // Apply extracted variables to template
+        // Apply extracted variables
         function applyExtractedVariables() {
-            if (!currentTemplate) {
-                showNotification('Veuillez d\'abord charger un template', 'error');
+            if (Object.keys(extractedData).length === 0) {
+                showToast('error', 'Aucune variable', 'Uploadez d\'abord un document');
                 return;
             }
 
-            // Map extracted data to template variables
+            let content = document.getElementById('editor').innerHTML;
+
             Object.entries(extractedData).forEach(([key, info]) => {
-                const inputField = document.getElementById(`var_${key}`);
-                if (inputField) {
-                    inputField.value = info.value;
-                    if (currentTemplate.variables[key]) {
-                        currentTemplate.variables[key].value = info.value;
-                    }
-                }
-            });
-
-            // Apply to document
-            applyVariables();
-
-            showNotification('Variables extraites appliquées au contrat !', 'success');
-
-            // Highlight extracted items as confirmed
-            document.querySelectorAll('.extracted-item').forEach(item => {
-                item.classList.add('confirmed');
-            });
-        }
-
-        // Processing overlay
-        function showProcessing(text) {
-            document.getElementById('processingText').textContent = text;
-            document.getElementById('processingOverlay').classList.add('active');
-        }
-
-        function updateProcessing(text) {
-            document.getElementById('processingText').textContent = text;
-        }
-
-        function hideProcessing() {
-            document.getElementById('processingOverlay').classList.remove('active');
-        }
-
-        // Load templates list
-        function loadTemplates() {
-            const templateList = document.getElementById('templateList');
-            templateList.innerHTML = '';
-
-            const allTemplates = [...templates, ...customTemplates];
-            allTemplates.forEach(template => {
-                const li = document.createElement('li');
-                li.className = 'template-item';
-                li.innerHTML = `
-                    <h3>${template.name}</h3>
-                    <p>${template.description}</p>
-                `;
-                li.onclick = () => loadTemplate(template.id);
-                templateList.appendChild(li);
-            });
-        }
-
-        // Load template
-        function loadTemplate(templateId) {
-            const allTemplates = [...templates, ...customTemplates];
-            const template = allTemplates.find(t => t.id === templateId);
-
-            if (!template) return;
-
-            currentTemplate = template;
-            document.getElementById('editor').innerHTML = template.content;
-            document.getElementById('currentTemplateName').textContent = template.name;
-
-            // Show variables panel
-            const variablesPanel = document.getElementById('variablesPanel');
-            variablesPanel.style.display = 'block';
-
-            renderVariablesPanel();
-            updateWordCount();
-            showNotification('Template chargé avec succès', 'success');
-
-            // Highlight active template
-            document.querySelectorAll('.template-item').forEach(item => {
-                item.classList.remove('active');
-            });
-            event.target.closest('.template-item').classList.add('active');
-        }
-
-        // Render variables panel
-        function renderVariablesPanel() {
-            if (!currentTemplate || !currentTemplate.variables) return;
-
-            const variablesGrid = document.getElementById('variablesGrid');
-            variablesGrid.innerHTML = '';
-
-            Object.entries(currentTemplate.variables).forEach(([key, varData]) => {
-                const fieldDiv = document.createElement('div');
-                fieldDiv.className = 'variable-field';
-
-                const label = document.createElement('label');
-                label.textContent = varData.label;
-
-                let input;
-                if (varData.type === 'textarea') {
-                    input = document.createElement('textarea');
-                    input.rows = 3;
-                } else {
-                    input = document.createElement('input');
-                    input.type = varData.type;
-                }
-
-                input.id = `var_${key}`;
-                input.value = varData.value || '';
-                input.placeholder = varData.label;
-
-                fieldDiv.appendChild(label);
-                fieldDiv.appendChild(input);
-                variablesGrid.appendChild(fieldDiv);
-            });
-        }
-
-        // Apply variables to document
-        function applyVariables() {
-            if (!currentTemplate) return;
-
-            let content = currentTemplate.content;
-
-            Object.entries(currentTemplate.variables).forEach(([key, varData]) => {
-                const input = document.getElementById(`var_${key}`);
-                if (input) {
-                    const value = input.value;
-                    const regex = new RegExp(`{{${key}}}`, 'g');
-                    content = content.replace(regex, value);
-                    currentTemplate.variables[key].value = value;
-                }
+                const regex = new RegExp(`{{${key}}}`, 'g');
+                content = content.replace(regex, info.value);
             });
 
             document.getElementById('editor').innerHTML = content;
-            updateWordCount();
-            showNotification('Variables appliquées avec succès', 'success');
-        }
-
-        // Fill variables with example data
-        function fillVariables() {
-            if (!currentTemplate) {
-                showNotification('Veuillez d\'abord charger un template', 'error');
-                return;
-            }
-
-            if (currentTemplate.id === 'template-1') {
-                document.getElementById('var_prestataire_nom').value = 'AS CONCEPT';
-                document.getElementById('var_prestataire_statut').value = 'SARL';
-                document.getElementById('var_prestataire_ville').value = 'Paris';
-                document.getElementById('var_prestataire_siret').value = '123 456 789 00012';
-                document.getElementById('var_prestataire_adresse').value = '123 Rue de la République, 75001 Paris';
-                document.getElementById('var_client_nom').value = 'M. et Mme PANCHA';
-                document.getElementById('var_client_adresse').value = '18 Villa Scheffer, 75016 Paris';
-                document.getElementById('var_services_description').value = 'Conception et suivi de travaux de rénovation complète';
-                document.getElementById('var_duree_contrat').value = '12 mois';
-                document.getElementById('var_date_debut').value = new Date().toISOString().split('T')[0];
-                const endDate = new Date();
-                endDate.setMonth(endDate.getMonth() + 12);
-                document.getElementById('var_date_fin').value = endDate.toISOString().split('T')[0];
-                document.getElementById('var_montant_total').value = '150000';
-                document.getElementById('var_modalites_paiement').value = 'Paiement échelonné selon avancement des travaux';
-                document.getElementById('var_preavis_resiliation').value = '30 jours';
-                document.getElementById('var_tribunal_competent').value = 'Paris';
-                document.getElementById('var_lieu_signature').value = 'Paris';
-                document.getElementById('var_date_signature').value = new Date().toISOString().split('T')[0];
-            }
-
-            showNotification('Variables remplies avec des données d\'exemple', 'info');
+            showToast('success', 'Variables appliquées', 'Le document a été mis à jour');
         }
 
         // Text formatting
@@ -1476,148 +1477,105 @@
             document.execCommand(command, false, null);
         }
 
-        // Insert variable modal
+        // Insert variable
         function insertVariable() {
-            document.getElementById('insertVariableModal').classList.add('active');
+            document.getElementById('variableModal').classList.add('active');
         }
 
         function confirmInsertVariable(event) {
             event.preventDefault();
             const name = document.getElementById('variableName').value;
             const label = document.getElementById('variableLabel').value;
-            const type = document.getElementById('variableType').value;
 
             const variableSpan = `<span class="variable" data-var="${name}">{{${name}}}</span>`;
             document.execCommand('insertHTML', false, variableSpan);
 
-            if (currentTemplate) {
-                if (!currentTemplate.variables) {
-                    currentTemplate.variables = {};
-                }
-                currentTemplate.variables[name] = { label, type, value: '' };
-                renderVariablesPanel();
-            }
-
-            closeModal('insertVariableModal');
+            closeModal('variableModal');
             event.target.reset();
-            showNotification('Variable insérée', 'success');
+            showToast('success', 'Variable insérée', name);
         }
 
         // Insert clause
         function insertClause() {
-            const clauseHTML = `
-<div class="clause">
-    <p>- Point de clause à développer</p>
-</div>`;
+            const clauseHTML = `<p>- Nouvelle clause à développer</p>`;
             document.execCommand('insertHTML', false, clauseHTML);
-        }
-
-        // Clear editor
-        function clearEditor() {
-            if (confirm('Êtes-vous sûr de vouloir effacer tout le contenu ?')) {
-                document.getElementById('editor').innerHTML = '<p>Commencez à écrire...</p>';
-                updateWordCount();
-            }
-        }
-
-        // New template modal
-        function openNewTemplateModal() {
-            document.getElementById('newTemplateModal').classList.add('active');
-        }
-
-        function createNewTemplate(event) {
-            event.preventDefault();
-
-            const name = document.getElementById('templateName').value;
-            const description = document.getElementById('templateDescription').value;
-            const category = document.getElementById('templateCategory').value;
-
-            const newTemplate = {
-                id: 'custom-' + Date.now(),
-                name,
-                description,
-                category,
-                content: '<h1>' + name + '</h1><p>Commencez à rédiger votre template...</p>',
-                variables: {}
-            };
-
-            customTemplates.push(newTemplate);
-            loadTemplates();
-            loadTemplate(newTemplate.id);
-
-            closeModal('newTemplateModal');
-            event.target.reset();
-            showNotification('Nouveau template créé', 'success');
-            saveToLocalStorage();
-        }
-
-        // Close modal
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.remove('active');
-        }
-
-        // Word count
-        function updateWordCount() {
-            const text = document.getElementById('editor').innerText;
-            const words = text.trim().split(/\s+/).filter(word => word.length > 0).length;
-            document.getElementById('wordCount').textContent = words + ' mots';
-        }
-
-        // Setup editor
-        function setupEditor() {
-            const editor = document.getElementById('editor');
-            editor.addEventListener('input', updateWordCount);
         }
 
         // Generate PDF
         function generatePDF() {
             window.print();
-            showNotification('Utilisez l\'impression du navigateur pour générer un PDF', 'info');
+            showToast('info', 'Export PDF', 'Utilisez le dialogue d\'impression');
         }
 
-        // Save template
-        function saveTemplate() {
-            if (!currentTemplate) {
-                showNotification('Aucun template chargé', 'error');
-                return;
-            }
-
-            currentTemplate.content = document.getElementById('editor').innerHTML;
-            saveToLocalStorage();
-            showNotification('Template sauvegardé', 'success');
+        // Autosave
+        function setupAutosave() {
+            autosaveInterval = setInterval(() => {
+                const content = document.getElementById('editor').innerHTML;
+                localStorage.setItem('autosave', content);
+            }, 30000); // Every 30 seconds
         }
 
-        // Local storage
-        function saveToLocalStorage() {
-            localStorage.setItem('customTemplates', JSON.stringify(customTemplates));
-            if (currentTemplate) {
-                localStorage.setItem('currentTemplate', JSON.stringify(currentTemplate));
-            }
+        // Theme
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
         }
 
-        function loadFromLocalStorage() {
-            const saved = localStorage.getItem('customTemplates');
-            if (saved) {
-                customTemplates = JSON.parse(saved);
-                loadTemplates();
-            }
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
         }
 
-        // Notifications
-        function showNotification(message, type = 'info') {
-            const notification = document.createElement('div');
-            notification.className = `notification ${type}`;
-            notification.textContent = message;
-            document.body.appendChild(notification);
-
-            setTimeout(() => {
-                notification.remove();
-            }, 3000);
+        // UI Helpers
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
         }
 
-        // Click outside modal to close
+        function showView(view) {
+            // Placeholder for view switching
+            console.log('Show view:', view);
+        }
+
+        function showLoading(text) {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+        function updateLoading(text) {
+            document.getElementById('loadingText').textContent = text;
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        function showToast(type, title, message) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // Click outside modal
         document.querySelectorAll('.modal').forEach(modal => {
-            modal.addEventListener('click', (e) => {
+            modal.addEventListener('click', e => {
                 if (e.target === modal) {
                     modal.classList.remove('active');
                 }

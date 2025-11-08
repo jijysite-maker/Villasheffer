@@ -2,12 +2,15 @@
 
 ## Vue d'ensemble
 
-L'**Éditeur Automatique de Contrats avec IA** est un outil web avancé qui permet de :
+**ContractAI Pro v3.0** - L'**Éditeur Automatique de Contrats avec IA** est un outil web moderne et professionnel qui permet de :
+- 🎨 **Interface moderne et intuitive** : Design professionnel inspiré des meilleurs outils SaaS
+- 🌓 **Mode sombre/clair** : Travaillez confortablement à toute heure
 - 🤖 **Extraire automatiquement des variables depuis vos documents** (PDF, DOCX, TXT, images)
 - 🧠 **Analyser intelligemment le contenu** pour identifier noms, dates, montants, adresses, etc.
 - 📝 Créer et gérer des templates de contrats juridiques
 - ✨ Transformer des templates en actes juridiques personnalisés
 - 🔄 Remplir automatiquement des variables pour générer des documents
+- 💾 **Sauvegarde automatique** : Vos modifications sont sauvegardées toutes les 30 secondes
 - 📥 Exporter les contrats en PDF professionnel
 
 ## 🆕 Nouveauté : Extraction IA de Variables
@@ -76,22 +79,41 @@ Ouvrez le fichier `contract_editor.html` dans votre navigateur web.
 
 ## 📚 Fonctionnalités principales
 
-### 1. Templates pré-configurés
+### 1. Interface moderne v3.0
 
-L'éditeur inclut 2 templates professionnels :
+**🎨 Design professionnel :**
+- **Sidebar collapsible** : Navigation claire avec les templates et sections
+- **Panel IA dédié** : Zone spécifique pour l'extraction de variables
+- **Topbar moderne** : Actions rapides (export PDF, mode sombre, aide)
+- **Éditeur WYSIWYG** : Zone d'édition confortable avec toolbar
+- **Toast notifications** : Notifications élégantes non intrusives
+- **Autosave** : Indicateur en temps réel de la sauvegarde automatique
 
-#### **Contrat de Prestation de Services**
+**🌓 Mode sombre/clair :**
+- Cliquez sur le toggle dans le topbar pour changer de thème
+- Votre préférence est sauvegardée automatiquement
+- Optimisé pour un travail prolongé sans fatigue visuelle
+
+### 2. Templates pré-configurés
+
+L'éditeur inclut **3 templates professionnels** :
+
+#### **📄 Contrat de Prestation de Services**
 - Pour tous types de prestations
 - Articles complets (parties, objet, durée, prix, obligations, etc.)
-- 16 variables personnalisables
+- Variables clés : prestataire, client, objet, montant, date
 
-#### **Contrat de Maîtrise d'Œuvre**
-- Spécialisé pour les travaux de construction/rénovation
-- Phases de mission détaillées (ESQ, APS, APD, DCE, DET, AOR)
-- Répartition des honoraires par phase
-- 18 variables personnalisables
+#### **🔒 NDA Confidentialité**
+- Accord de confidentialité bilatéral
+- Protection des informations échangées
+- Variables clés : partie1, partie2, projet
 
-### 2. Système de variables
+#### **💼 Contrat de Travail**
+- CDI/CDD standard
+- Engagement, poste, rémunération
+- Variables clés : entreprise, employé, poste
+
+### 3. Système de variables
 
 Les variables permettent de personnaliser automatiquement vos contrats.
 
